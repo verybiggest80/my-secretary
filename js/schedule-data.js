@@ -1,9 +1,23 @@
 /* schedule-data.js — 腎臟科班表資料(可同時保留多個月份)
    新增月份時:在 months 加一組 "YYYY-MM",並在 cloud 最前面加對應檔案即可。 */
 window.ScheduleData = {
-  updated: "2026-11-01",
+  updated: "2026-11-30",
   /* 雲端班表清單:新的排前面 */
   cloud: [
+    {
+      title: "腎臟科班表",
+      label: "12月腎臟科6合1班表",
+      month: "2026-12",
+      file: "files/schedule-2026-12.pdf",
+      pages: [
+        "files/schedule-2026-12/p1.jpg",
+        "files/schedule-2026-12/p2.jpg",
+        "files/schedule-2026-12/p3.jpg",
+        "files/schedule-2026-12/p4.jpg",
+        "files/schedule-2026-12/p5.jpg",
+        "files/schedule-2026-12/p6.jpg"
+      ]
+    },
     {
       title: "腎臟科班表",
       label: "11月腎臟科6合1班表",
@@ -40,6 +54,202 @@ window.ScheduleData = {
   ],
   /* 各月份資料;App 會依當下日期自動選用對應月份 */
   months: {
+    "2026-12": {   /* 十二月(12月腎臟科6合1班表,11/30 12:18 版) */
+      /* 晨會及科務活動 — 班表第1頁(含大內科晨會;已排除 CR teaching、教學住診/門診/病歷迴診) */
+      meetings: {
+        1: [{ time: "07:45-08:30", title: "晨會:Orientation", speaker: "黃富誠醫師", host: "黃富誠醫師", place: "3F會議室" }],
+        3: [{ time: "07:30-08:30", title: "內科晨會-Mortality and Morbidity(5)", speaker: "張家榮醫師", host: "學術CR-卓姿佑", place: "6F大禮堂" }],
+        8: [
+          { time: "07:30-08:30", title: "內科晨會-內科職涯發展系列講座(5)", speaker: "胡琮輝教授", host: "學術CR-蕭喻心", place: "醫學大樓12F內科討論室" },
+          { time: "07:30-08:30", title: "科務會議", speaker: "李文欽醫師", host: "李文欽醫師", place: "3F會議室" }
+        ],
+        9: [{ time: "07:30-08:30", title: "南區病理討論會預報", speaker: "許瑞廷醫師", host: "黃富誠醫師", place: "3F會議室" }],
+        10: [{ time: "07:30-08:30", title: "內科晨會-Mortality and Morbidity(10)(11)", speaker: "顏于竣醫師、林亮志醫師", host: "學術CR-卓姿佑", place: "6F大禮堂" }],
+        15: [{ time: "07:30-08:30", title: "資料庫會議-結構化病例資料庫整理技巧", speaker: "邱鼎育/郭坤宙醫師", host: "邱鼎育醫師", place: "3F會議室" }],
+        17: [{ time: "07:30-08:30", title: "內科晨會-全人暨跨領域聯合討論會(4)(感)-恩慈藥物申請經驗分享", speaker: "藍晧珉醫師", host: "學術CR-卓姿佑", place: "6F大禮堂" }],
+        22: [{ time: "07:30-08:30", title: "內科晨會-COAP(1)(風)-61-year-old female, abdominal fullness 數天", speaker: "王姵璇醫師", host: "學術CR-蕭喻心", place: "醫學大樓12F內科討論室" }],
+        24: [{ time: "07:30-08:30", title: "內科晨會-Mortality and Morbidity(12)(13)", speaker: "廖子翔醫師、楊舜如醫師", host: "學術CR-卓姿佑", place: "6F大禮堂" }],
+        28: [{ time: "07:30-08:30", title: "晨會-Morbidity and Mortality", speaker: "林以恒/黃富誠醫師", host: "邱千華醫師", place: "3F會議室" }],
+        31: [
+          { time: "07:30-08:30", title: "內科晨會-Mortality and Morbidity(14)(15)", speaker: "李亨醫師、黃威智醫師", host: "學術CR-卓姿佑", place: "6F大禮堂" },
+          { time: "11:30-12:30", title: "超長期、14天再入院暨輪訓醫師座談會", speaker: "黃富誠醫師", host: "邱千華醫師", place: "3F會議室" }
+        ]
+      },
+      /* 腎超/健診(第2頁)與復大查房(第3頁);查房 f: 1 = 日期前有 F(總醫師代查),* 標記不使用 */
+      vsDuty: {
+        echoAM: {
+          1: "許淳惟", 2: "吳建興", 3: "郭韋宏", 4: "林均叡", 7: "邱鼎育", 8: "傅崇銘", 9: "賴弘強", 10: "劉庭均",
+          11: "郭韋宏", 14: "邱鼎育", 15: "李隆志", 16: "蔡凱帆", 17: "楊智超", 18: "傅崇銘", 21: "王麒翔", 22: "陳德全",
+          23: "王麒翔", 24: "李文欽", 28: "蔡凱帆", 29: "王麒翔", 30: "劉庭均", 31: "許淳惟"
+        },
+        echoPM: {
+          1: "王韋婷", 2: "賴弘強", 3: "鄭本忠", 4: "王振宇", 7: "王劭璿", 8: "周嘉安", 9: "王劭璿", 10: "黃鏘綺",
+          11: "王振宇", 14: "周嘉安", 15: "王韋婷", 16: "賴弘強", 17: "黃鏘綺", 18: "王振宇", 21: "邱千華", 22: "劉庭均",
+          23: "王劭璿", 24: "林均叡", 28: "邱千華", 29: "許淳惟", 30: "王韋婷", 31: "林均叡"
+        },
+        health: {
+          1: "郭韋宏", 2: "蔡凱帆", 3: "許淳惟", 4: "邱鼎育", 5: "林均叡", 7: "蔡凱帆", 8: "劉庭均", 9: "邱千華",
+          10: "周嘉安", 11: "賴育城", 12: "黃鏘綺", 14: "周嘉安", 15: "許淳惟", 16: "吳建興", 17: "李文欽", 18: "陳德全",
+          19: "邱鼎育", 21: "劉庭均", 22: "傅崇銘", 23: "林均叡", 24: "傅崇銘", 26: "周嘉安", 28: "黃鏘綺", 29: "許淳惟",
+          30: "李隆志", 31: "劉庭均"
+        },
+        rounds: {
+          1: [{ shift: "A", region: "A1,A2,A8B1,B2,B3", doctor: "李隆志" }, { shift: "A", region: "A3,A5,A6,A7,A9H1", doctor: "蔡凱帆" }, { shift: "A", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "賴弘強" }, { shift: "B", region: "A1,A2,A8B1,B2,B3", doctor: "邱鼎育" }, { shift: "B", region: "A3,A5,A6,A7,A9H1", doctor: "邱鼎育" }, { shift: "B", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "陳德全" }, { shift: "C", region: "A1,A2,A8B1,B2,B3", doctor: "傅崇銘" }, { shift: "C", region: "A3,A5,A6,A7,A9H1", doctor: "傅崇銘" }, { shift: "C", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "傅崇銘" }],
+          2: [{ shift: "A", region: "A1,A2,A8B1,B2,B3", doctor: "陳靖博" }, { shift: "A", region: "A3,A5,A6,A7,A9H1", doctor: "王麒翔" }, { shift: "A", region: "B5,B6,B7,B8,B9H2", doctor: "王麒翔" }, { shift: "A", region: "H3,H5,H6,H7,H8,H9", doctor: "賴育城" }, { shift: "B", region: "A1,A2,A8B1,B2,B3", doctor: "吳建興" }, { shift: "B", region: "A3,A5,A6,A7,A9H1", doctor: "郭韋宏" }, { shift: "B", region: "B5,B6,B7,B8,B9H2", doctor: "傅崇銘" }, { shift: "B", region: "H3,H5,H6,H7,H8,H9", doctor: "王劭璿" }, { shift: "C", region: "A1,A2,A8B1,B2,B3〉和〈A3,A5,A6,A7,A9H1", doctor: "吳建興" }, { shift: "C", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "王劭璿" }],
+          3: [{ shift: "A", region: "A1,A2,A8B1,B2,B3", doctor: "劉庭均", f: 1 }, { shift: "A", region: "A3,A5,A6,A7,A9H1〉和〈B5,B6,B7,B8,B9H2", doctor: "劉庭均" }, { shift: "A", region: "H3,H5,H6,H7,H8,H9", doctor: "劉庭均", f: 1 }, { shift: "B", region: "A1,A2,A8B1,B2,B3", doctor: "邱鼎育" }, { shift: "B", region: "A3,A5,A6,A7,A9H1", doctor: "郭韋宏", f: 1 }, { shift: "B", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "傅崇銘" }, { shift: "C", region: "A1,A2,A8B1,B2,B3〉和〈A3,A5,A6,A7,A9H1〉和〈B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "邱鼎育" }],
+          4: [{ shift: "A", region: "A1,A2,A8B1,B2,B3", doctor: "王劭璿" }, { shift: "A", region: "A3,A5,A6,A7,A9H1", doctor: "王劭璿" }, { shift: "A", region: "B5,B6,B7,B8,B9H2", doctor: "蔡凱帆" }, { shift: "A", region: "H3,H5,H6,H7,H8,H9", doctor: "賴育城" }, { shift: "B", region: "A1,A2,A8B1,B2,B3", doctor: "郭韋宏" }, { shift: "B", region: "A3,A5,A6,A7,A9H1", doctor: "蔡凱帆" }, { shift: "B", region: "B5,B6,B7,B8,B9H2", doctor: "傅崇銘" }, { shift: "B", region: "H3,H5,H6,H7,H8,H9", doctor: "林均叡" }, { shift: "C", region: "A1,A2,A8B1,B2,B3〉和〈A3,A5,A6,A7,A9H1", doctor: "許淳惟" }, { shift: "C", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "黃鏘綺" }],
+          5: [{ shift: "A", region: "A1,A2,A8B1,B2,B3〉和〈A3,A5,A6,A7,A9H1", doctor: "王韋婷" }, { shift: "A", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "王韋婷" }, { shift: "B", region: "A1,A2,A8B1,B2,B3〉和〈A3,A5,A6,A7,A9H1", doctor: "王振宇" }, { shift: "B", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "王振宇" }, { shift: "C", region: "A1,A2,A8B1,B2,B3〉和〈A3,A5,A6,A7,A9H1〉和〈B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "王振宇" }],
+          7: [{ shift: "A", region: "A1,A2,A8B1,B2,B3", doctor: "李文欽" }, { shift: "A", region: "A3,A5,A6,A7,A9H1", doctor: "傅崇銘" }, { shift: "A", region: "B5,B6,B7,B8,B9H2", doctor: "黃鏘綺" }, { shift: "A", region: "H3,H5,H6,H7,H8,H9", doctor: "賴育城" }, { shift: "B", region: "A1,A2,A8B1,B2,B3", doctor: "邱鼎育", f: 1 }, { shift: "B", region: "A3,A5,A6,A7,A9H1", doctor: "蔡凱帆" }, { shift: "B", region: "B5,B6,B7,B8,B9H2", doctor: "劉庭均" }, { shift: "B", region: "H3,H5,H6,H7,H8,H9", doctor: "林均叡" }, { shift: "C", region: "A1,A2,A8B1,B2,B3", doctor: "許淳惟" }, { shift: "C", region: "A3,A5,A6,A7,A9H1", doctor: "周嘉安" }, { shift: "C", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "劉庭均" }],
+          8: [{ shift: "A", region: "A1,A2,A8B1,B2,B3", doctor: "李隆志", f: 1 }, { shift: "A", region: "A3,A5,A6,A7,A9H1", doctor: "郭韋宏" }, { shift: "A", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "賴弘強" }, { shift: "B", region: "A1,A2,A8B1,B2,B3", doctor: "王劭璿" }, { shift: "B", region: "A3,A5,A6,A7,A9H1", doctor: "吳建興" }, { shift: "B", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "王韋婷" }, { shift: "C", region: "A1238", doctor: "王振宇" }, { shift: "C", region: "A5679", doctor: "王韋婷" }, { shift: "C", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "王振宇" }],
+          9: [{ shift: "A", region: "A1,A2,A8B1,B2,B3", doctor: "吳建興" }, { shift: "A", region: "A3,A5,A6,A7,A9H1", doctor: "林均叡" }, { shift: "A", region: "B5,B6,B7,B8,B9H2", doctor: "王劭璿" }, { shift: "A", region: "H3,H5,H6,H7,H8,H9", doctor: "賴育城" }, { shift: "B", region: "A1,A2,A8B1,B2,B3", doctor: "楊智超" }, { shift: "B", region: "A3,A5,A6,A7,A9H1", doctor: "楊智超" }, { shift: "B", region: "B5,B6,B7,B8,B9H2", doctor: "邱鼎育" }, { shift: "B", region: "H3,H5,H6,H7,H8,H9", doctor: "賴弘強" }, { shift: "C", region: "A1,A2,A8B1,B2,B3〉和〈A3,A5,A6,A7,A9H1", doctor: "王劭璿" }, { shift: "C", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "鄭本忠" }],
+          10: [{ shift: "A", region: "A1,A2,A8B1,B2,B3", doctor: "郭韋宏" }, { shift: "A", region: "A3,A5,A6,A7,A9H1〉和〈B5,B6,B7,B8,B9H2", doctor: "黃鏘綺", f: 1 }, { shift: "A", region: "H3,H5,H6,H7,H8,H9", doctor: "郭韋宏" }, { shift: "B", region: "A1,A2,A8B1,B2,B3", doctor: "郭韋宏" }, { shift: "B", region: "A3,A5,A6,A7,A9H1", doctor: "鄭本忠" }, { shift: "B", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "傅崇銘" }, { shift: "C", region: "A1,A2,A8B1,B2,B3〉和〈A3,A5,A6,A7,A9H1〉和〈B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "周嘉安" }],
+          11: [{ shift: "A", region: "A1,A2,A8B1,B2,B3", doctor: "邱鼎育" }, { shift: "A", region: "A3,A5,A6,A7,A9H1", doctor: "劉庭均" }, { shift: "A", region: "B5,B6,B7,B8,B9H2", doctor: "劉庭均" }, { shift: "A", region: "H3,H5,H6,H7,H8,H9", doctor: "王劭璿" }, { shift: "B", region: "A1,A2,A8B1,B2,B3", doctor: "郭韋宏" }, { shift: "B", region: "A3,A5,A6,A7,A9H1", doctor: "王劭璿" }, { shift: "B", region: "B5,B6,B7,B8,B9H2", doctor: "傅崇銘" }, { shift: "B", region: "H3,H5,H6,H7,H8,H9", doctor: "蔡凱帆" }, { shift: "C", region: "A1,A2,A8B1,B2,B3〉和〈A3,A5,A6,A7,A9H1", doctor: "邱千華" }, { shift: "C", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "劉庭均" }],
+          12: [{ shift: "A", region: "A1,A2,A8B1,B2,B3〉和〈A3,A5,A6,A7,A9H1", doctor: "蔡凱帆" }, { shift: "A", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "許淳惟" }, { shift: "B", region: "A1,A2,A8B1,B2,B3〉和〈A3,A5,A6,A7,A9H1", doctor: "劉庭均" }, { shift: "B", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "黃鏘綺" }, { shift: "C", region: "A1,A2,A8B1,B2,B3〉和〈A3,A5,A6,A7,A9H1〉和〈B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "劉庭均" }],
+          14: [{ shift: "A", region: "A1,A2,A8B1,B2,B3", doctor: "李隆志" }, { shift: "A", region: "A3,A5,A6,A7,A9H1", doctor: "傅崇銘" }, { shift: "A", region: "B5,B6,B7,B8,B9H2", doctor: "賴弘強" }, { shift: "A", region: "H3,H5,H6,H7,H8,H9", doctor: "賴育城" }, { shift: "B", region: "A1,A2,A8B1,B2,B3", doctor: "林均叡", f: 1 }, { shift: "B", region: "A3,A5,A6,A7,A9H1", doctor: "黃鏘綺" }, { shift: "B", region: "B5,B6,B7,B8,B9H2", doctor: "賴弘強" }, { shift: "B", region: "H3,H5,H6,H7,H8,H9", doctor: "蔡凱帆" }, { shift: "C", region: "A1,A2,A8B1,B2,B3", doctor: "邱鼎育" }, { shift: "C", region: "A3,A5,A6,A7,A9H1", doctor: "邱鼎育" }, { shift: "C", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "周嘉安" }],
+          15: [{ shift: "A", region: "A1,A2,A8B1,B2,B3", doctor: "吳建興" }, { shift: "A", region: "A3,A5,A6,A7,A9H1", doctor: "郭韋宏" }, { shift: "A", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "賴弘強" }, { shift: "B", region: "A1,A2,A8B1,B2,B3", doctor: "鄭本忠" }, { shift: "B", region: "A3,A5,A6,A7,A9H1", doctor: "鄭本忠" }, { shift: "B", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "邱鼎育" }, { shift: "C", region: "A1,A2,A8B1,B2,B3", doctor: "蔡凱帆" }, { shift: "C", region: "A3,A5,A6,A7,A9H1", doctor: "蔡凱帆" }, { shift: "C", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "蔡凱帆" }],
+          16: [{ shift: "A", region: "A1,A2,A8B1,B2,B3", doctor: "王麒翔", f: 1 }, { shift: "A", region: "A3,A5,A6,A7,A9H1", doctor: "賴弘強" }, { shift: "A", region: "B5,B6,B7,B8,B9H2", doctor: "王麒翔" }, { shift: "A", region: "H3,H5,H6,H7,H8,H9", doctor: "賴育城" }, { shift: "B", region: "A1,A2,A8B1,B2,B3", doctor: "楊智超" }, { shift: "B", region: "A3,A5,A6,A7,A9H1", doctor: "楊智超" }, { shift: "B", region: "B5,B6,B7,B8,B9H2", doctor: "傅崇銘" }, { shift: "B", region: "H3,H5,H6,H7,H8,H9", doctor: "蔡凱帆" }, { shift: "C", region: "A1,A2,A8B1,B2,B3〉和〈A3,A5,A6,A7,A9H1", doctor: "楊智超" }, { shift: "C", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "林均叡" }],
+          17: [{ shift: "A", region: "A1,A2,A8B1,B2,B3", doctor: "劉庭均" }, { shift: "A", region: "A3,A5,A6,A7,A9H1〉和〈B5,B6,B7,B8,B9H2", doctor: "黃鏘綺" }, { shift: "A", region: "H3,H5,H6,H7,H8,H9", doctor: "劉庭均" }, { shift: "B", region: "A1,A2,A8B1,B2,B3", doctor: "蔡凱帆" }, { shift: "B", region: "A3,A5,A6,A7,A9H1", doctor: "鄭本忠" }, { shift: "B", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "陳德全" }, { shift: "C", region: "A1,A2,A8B1,B2,B3〉和〈A3,A5,A6,A7,A9H1〉和〈B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "李隆志" }],
+          18: [{ shift: "A", region: "A1,A2,A8B1,B2,B3", doctor: "王劭璿" }, { shift: "A", region: "A3,A5,A6,A7,A9H1", doctor: "王劭璿" }, { shift: "A", region: "B5,B6,B7,B8,B9H2", doctor: "郭韋宏" }, { shift: "A", region: "H3,H5,H6,H7,H8,H9", doctor: "賴育城", f: 1 }, { shift: "B", region: "A1,A2,A8B1,B2,B3", doctor: "郭韋宏" }, { shift: "B", region: "A3,A5,A6,A7,A9H1", doctor: "傅崇銘" }, { shift: "B", region: "B5,B6,B7,B8,B9H2", doctor: "陳德全" }, { shift: "B", region: "H3,H5,H6,H7,H8,H9", doctor: "蔡凱帆" }, { shift: "C", region: "A1,A2,A8B1,B2,B3〉和〈A3,A5,A6,A7,A9H1", doctor: "王韋婷" }, { shift: "C", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "王劭璿" }],
+          19: [{ shift: "A", region: "A1,A2,A8B1,B2,B3〉和〈A3,A5,A6,A7,A9H1", doctor: "郭韋宏" }, { shift: "A", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "郭韋宏" }, { shift: "B", region: "A1,A2,A8B1,B2,B3〉和〈A3,A5,A6,A7,A9H1", doctor: "林均叡" }, { shift: "B", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "楊智超" }, { shift: "C", region: "A1,A2,A8B1,B2,B3〉和〈A3,A5,A6,A7,A9H1〉和〈B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "林均叡" }],
+          21: [{ shift: "A", region: "A1,A2,A8B1,B2,B3", doctor: "李文欽" }, { shift: "A", region: "A3,A5,A6,A7,A9H1", doctor: "陳德全" }, { shift: "A", region: "B5,B6,B7,B8,B9H2", doctor: "李隆志" }, { shift: "A", region: "H3,H5,H6,H7,H8,H9", doctor: "傅崇銘", f: 1 }, { shift: "B", region: "A1,A2,A8B1,B2,B3", doctor: "王麒翔" }, { shift: "B", region: "A3,A5,A6,A7,A9H1", doctor: "黃鏘綺" }, { shift: "B", region: "B5,B6,B7,B8,B9H2", doctor: "賴弘強" }, { shift: "B", region: "H3,H5,H6,H7,H8,H9", doctor: "王麒翔" }, { shift: "C", region: "A1,A2,A8B1,B2,B3", doctor: "黃鏘綺" }, { shift: "C", region: "A3,A5,A6,A7,A9H1", doctor: "黃鏘綺" }, { shift: "C", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "許淳惟" }],
+          22: [{ shift: "A", region: "A1,A2,A8B1,B2,B3", doctor: "劉庭均" }, { shift: "A", region: "A3,A5,A6,A7,A9H1", doctor: "李隆志" }, { shift: "A", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "劉庭均" }, { shift: "B", region: "A1,A2,A8B1,B2,B3", doctor: "鄭本忠" }, { shift: "B", region: "A3,A5,A6,A7,A9H1", doctor: "林均叡" }, { shift: "B", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "陳德全" }, { shift: "C", region: "A1,A2,A8B1,B2,B3", doctor: "蔡凱帆" }, { shift: "C", region: "A3,A5,A6,A7,A9H1", doctor: "蔡凱帆" }, { shift: "C", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "蔡凱帆" }],
+          23: [{ shift: "A", region: "A1,A2,A8B1,B2,B3", doctor: "吳建興", f: 1 }, { shift: "A", region: "A3,A5,A6,A7,A9H1", doctor: "蔡凱帆" }, { shift: "A", region: "B5,B6,B7,B8,B9H2", doctor: "王劭璿" }, { shift: "A", region: "H3,H5,H6,H7,H8,H9", doctor: "王劭璿" }, { shift: "B", region: "A1,A2,A8B1,B2,B3", doctor: "吳建興" }, { shift: "B", region: "A3,A5,A6,A7,A9H1", doctor: "楊智超" }, { shift: "B", region: "B5,B6,B7,B8,B9H2", doctor: "郭韋宏" }, { shift: "B", region: "H3,H5,H6,H7,H8,H9", doctor: "黃鏘綺" }, { shift: "C", region: "A1,A2,A8B1,B2,B3〉和〈A3,A5,A6,A7,A9H1", doctor: "賴弘強" }, { shift: "C", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "王振宇" }],
+          24: [{ shift: "A", region: "A1,A2,A8B1,B2,B3", doctor: "王劭璿" }, { shift: "A", region: "A3,A5,A6,A7,A9H1〉和〈B5,B6,B7,B8,B9H2", doctor: "黃鏘綺" }, { shift: "A", region: "H3,H5,H6,H7,H8,H9", doctor: "王劭璿" }, { shift: "B", region: "A1,A2,A8B1,B2,B3", doctor: "黃鏘綺" }, { shift: "B", region: "A3,A5,A6,A7,A9H1", doctor: "李文欽" }, { shift: "B", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "賴弘強" }, { shift: "C", region: "A1,A2,A8B1,B2,B3〉和〈A3,A5,A6,A7,A9H1〉和〈B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "陳德全" }],
+          25: [{ shift: "A", region: "A1,A2,A8B1,B2,B3", doctor: "許淳惟" }, { shift: "A", region: "A3,A5,A6,A7,A9H1", doctor: "許淳惟" }, { shift: "A", region: "B5,B6,B7,B8,B9H2", doctor: "郭韋宏" }, { shift: "A", region: "H3,H5,H6,H7,H8,H9", doctor: "郭韋宏" }, { shift: "B", region: "A1,A2,A8B1,B2,B3", doctor: "王麒翔" }, { shift: "B", region: "A3,A5,A6,A7,A9H1", doctor: "王麒翔" }, { shift: "B", region: "B5,B6,B7,B8,B9H2", doctor: "王振宇" }, { shift: "B", region: "H3,H5,H6,H7,H8,H9", doctor: "王振宇" }, { shift: "C", region: "A1,A2,A8B1,B2,B3〉和〈A3,A5,A6,A7,A9H1", doctor: "王振宇" }, { shift: "C", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "王麒翔" }],
+          26: [{ shift: "A", region: "A1,A2,A8B1,B2,B3〉和〈A3,A5,A6,A7,A9H1", doctor: "賴弘強" }, { shift: "A", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "賴弘強" }, { shift: "B", region: "A1,A2,A8B1,B2,B3〉和〈A3,A5,A6,A7,A9H1", doctor: "王劭璿" }, { shift: "B", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "賴弘強" }, { shift: "C", region: "A1,A2,A8B1,B2,B3〉和〈A3,A5,A6,A7,A9H1〉和〈B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "王劭璿" }],
+          28: [{ shift: "A", region: "A1,A2,A8B1,B2,B3", doctor: "李文欽" }, { shift: "A", region: "A3,A5,A6,A7,A9H1", doctor: "李隆志" }, { shift: "A", region: "B5,B6,B7,B8,B9H2", doctor: "賴弘強" }, { shift: "A", region: "H3,H5,H6,H7,H8,H9", doctor: "傅崇銘" }, { shift: "B", region: "A1,A2,A8B1,B2,B3", doctor: "陳德全" }, { shift: "B", region: "A3,A5,A6,A7,A9H1", doctor: "蔡凱帆", f: 1 }, { shift: "B", region: "B5,B6,B7,B8,B9H2", doctor: "蔡凱帆" }, { shift: "B", region: "H3,H5,H6,H7,H8,H9", doctor: "林均叡" }, { shift: "C", region: "A1,A2,A8B1,B2,B3", doctor: "傅崇銘" }, { shift: "C", region: "A3,A5,A6,A7,A9H1", doctor: "傅崇銘" }, { shift: "C", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "賴弘強" }],
+          29: [{ shift: "A", region: "A1,A2,A8B1,B2,B3", doctor: "李隆志" }, { shift: "A", region: "A3,A5,A6,A7,A9H1", doctor: "劉庭均" }, { shift: "A", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "劉庭均" }, { shift: "B", region: "A1,A2,A8B1,B2,B3", doctor: "王麒翔" }, { shift: "B", region: "A3,A5,A6,A7,A9H1", doctor: "王麒翔" }, { shift: "B", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "王劭璿", f: 1 }, { shift: "C", region: "A1,A2,A8B1,B2,B3", doctor: "李隆志" }, { shift: "C", region: "A3,A5,A6,A7,A9H1", doctor: "李隆志" }, { shift: "C", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "李隆志" }],
+          30: [{ shift: "A", region: "A1,A2,A8B1,B2,B3", doctor: "吳建興" }, { shift: "A", region: "A3,A5,A6,A7,A9H1", doctor: "林均叡" }, { shift: "A", region: "B5,B6,B7,B8,B9H2", doctor: "賴弘強" }, { shift: "A", region: "H3,H5,H6,H7,H8,H9", doctor: "賴育城" }, { shift: "B", region: "A1,A2,A8B1,B2,B3", doctor: "楊智超" }, { shift: "B", region: "A3,A5,A6,A7,A9H1", doctor: "楊智超" }, { shift: "B", region: "B5,B6,B7,B8,B9H2", doctor: "劉庭均" }, { shift: "B", region: "H3,H5,H6,H7,H8,H9", doctor: "劉庭均" }, { shift: "C", region: "A1,A2,A8B1,B2,B3〉和〈A3,A5,A6,A7,A9H1", doctor: "王麒翔" }, { shift: "C", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "王韋婷" }],
+          31: [{ shift: "A", region: "A1,A2,A8B1,B2,B3", doctor: "黃鏘綺" }, { shift: "A", region: "A3,A5,A6,A7,A9H1〉和〈B5,B6,B7,B8,B9H2", doctor: "黃鏘綺" }, { shift: "A", region: "H3,H5,H6,H7,H8,H9", doctor: "黃鏘綺" }, { shift: "B", region: "A1,A2,A8B1,B2,B3", doctor: "王劭璿" }, { shift: "B", region: "A3,A5,A6,A7,A9H1", doctor: "李文欽" }, { shift: "B", region: "B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "陳德全" }, { shift: "C", region: "A1,A2,A8B1,B2,B3〉和〈A3,A5,A6,A7,A9H1〉和〈B5,B6,B7,B8,B9H2〉和〈H3,H5,H6,H7,H8,H9", doctor: "劉庭均" }]
+        }
+      },
+      /* 會診(第2頁):一般病房 / 全ICU(含RCC、Burn) / LICU;週末與 12/25 假日改由值班醫師負責 */
+      consult: {
+        1: "王劭璿", 2: "王振宇", 3: "賴弘強", 4: "周嘉安", 7: "許淳惟/賴弘強*", 8: "王振宇", 9: "林均叡", 10: "蔡凱帆",
+        11: "周嘉安", 14: "劉庭均/王劭璿*", 15: "黃鏘綺", 16: "王韋婷", 17: "賴弘強", 18: "王麒翔", 21: "郭韋宏", 22: "王麒翔",
+        23: "王韋婷", 24: "黃鏘綺", 28: "郭韋宏", 29: "傅崇銘", 30: "王劭璿", 31: "傅崇銘"
+      },
+      consultICU: {
+        1: "傅崇銘", 2: "王韋婷", 3: "王麒翔", 4: "賴弘強", 7: "許淳惟/賴弘強*", 8: "林均叡", 9: "蔡凱帆", 10: "王劭璿",
+        11: "王韋婷", 14: "郭韋宏/王劭璿*", 15: "劉庭均", 16: "王振宇", 17: "王麒翔", 18: "周嘉安", 21: "王劭璿", 22: "許淳惟",
+        23: "王振宇", 24: "黃鏘綺", 28: "劉庭均", 29: "林均叡", 30: "蔡凱帆", 31: "賴弘強"
+      },
+      licu: "李隆志",
+      /* 值班(第4頁):B 班;沒有 B 班的日子顯示 A 班(A、A/A1、A/A2、A/S 都算 A 班) */
+      oncallB: {
+        1: "傅崇銘", 2: "王振宇", 3: "賴弘強", 4: "王麒翔", 5: "王韋婷", 6: "王劭璿", 7: "王韋婷", 8: "王振宇",
+        9: "王劭璿", 10: "賴弘強", 11: "劉庭均", 12: "王劭璿", 13: "王振宇", 14: "王劭璿", 15: "賴弘強", 16: "林均叡",
+        17: "王振宇", 18: "王韋婷", 19: "林均叡", 20: "王麒翔", 21: "王劭璿", 22: "王振宇", 23: "賴弘強", 24: "王麒翔",
+        25: "王振宇", 26: "王劭璿", 27: "林均叡", 28: "王韋婷", 29: "王韋婷", 30: "王麒翔", 31: "王振宇"
+      },
+      icuMed:  [],
+      icuSurg: [],
+      /* 會診欄位日期前有 F → 總醫師協助(12/1~12/15 由 F2 郭坤宙協助普通照會) */
+      consultFx: {
+        1: [{ where: "一般病房", vs: "王劭璿" }],
+        2: [{ where: "ICU", vs: "王韋婷" }],
+        3: [{ where: "一般病房", vs: "賴弘強" }],
+        4: [{ where: "一般病房", vs: "周嘉安" }],
+        7: [{ where: "ICU", vs: "許淳惟/賴弘強*" }],
+        8: [{ where: "ICU", vs: "林均叡" }],
+        10: [{ where: "一般病房", vs: "蔡凱帆" }],
+        14: [{ where: "一般病房", vs: "劉庭均/王劭璿*" }]
+      },
+      consultHelper: [{ from: 1, to: 15, name: "郭坤宙" }],
+      /* 復健大樓:F2 許瑞廷 12/1~12/31;F2 郭坤宙 負責 3、22、28 */
+      roundHelper: [
+        { days: [3, 22, 28], name: "郭坤宙" },
+        { from: 1, to: 31, name: "許瑞廷" }
+      ],
+      /* 病房CR/PD/Portable Renal Echo:F1 黃富誠 */
+      wardCR: [{ from: 1, to: 31, name: "黃富誠" }],
+      crNotices: {
+        1: [{ label: "腎臟科Orientation", text: "提醒:  \n12/1(二)晨會: \n時間: 07:45~08:30  \n主題: 腎臟科Orientation\n地點: 三樓會議室\n主講者: 黃富誠醫師" }],
+        2: [{ label: "CR teaching", text: "提醒:\n明日晨會: CR teaching \n時間: 07:45~08:30\n地點: 3樓會議室" }],
+        3: [{ label: "大內科晨會", text: "提醒:  \n12/3(四)大內科晨會: \n時間: 07:30~08:30  \n主題: 大內科晨會\n地點: 6F大禮堂 \n主講者:張家榮醫師" }, { label: "教學門診", text: "提醒: \n12/3(四)傅崇銘醫師教學門診:\n時間: AM 08:30\n地點: 教學門診區\n參加人員: 周裕軒、黃詠恩、吳映竺、蔡侑澂" }],
+        7: [{ label: "CR teaching", text: "提醒:\n明日晨會: CR teaching \n時間: 07:45~08:30\n地點: 3樓會議室" }],
+        8: [{ label: "大內科晨會", text: "提醒:  \n12/8(二)大內科晨會: \n時間: 07:30~08:30  \n主題: 大內科晨會\n地點: 醫學大樓12F內科討論室 \n主講者:胡琮輝教授" }, { label: "科務會議", text: "提醒: \n12/8(二)晨會:\n時間: 07:30~08:30 \n主題: 科務會議\n地點: 3樓會議室" }],
+        9: [{ label: "南區病理討論會預報", text: "提醒: \n12/9(三)晨會:\n時間: 07:30~08:30 \n主題: 南區病理討論會預報\n地點: 3樓會議室\n主講者/主持人: 許瑞廷醫師、黃富誠醫師" }],
+        10: [{ label: "大內科晨會", text: "提醒:  \n12/10(四)大內科晨會: \n時間: 07:30~08:30  \n主題: 大內科晨會\n地點: 6F大禮堂 \n主講者:顏于竣醫師、林亮志醫師" }],
+        14: [{ label: "CR teaching", text: "提醒:\n明日晨會: CR teaching \n時間: 07:45~08:30\n地點: 3樓會議室" }],
+        15: [{ label: "資料庫會議", text: "提醒: \n12/15(二)晨會:\n時間: 07:30~08:30 \n主題: 資料庫會議-結構化病例資料庫整理技巧\n地點: 3樓會議室\n主講者/主持人: 邱鼎育/郭坤宙醫師、邱鼎育醫師" }],
+        16: [{ label: "CR teaching", text: "提醒:\n明日晨會: CR teaching \n時間: 07:45~08:30\n地點: 3樓會議室" }, { label: "教學門診", text: "提醒: \n12/16(三)陳靖博醫師教學門診:\n時間: AM 08:30\n地點: 教學門診區\n參加人員: 張淳硯、高瑞璋、林以恒" }],
+        17: [{ label: "大內科晨會", text: "提醒:  \n12/17(四)大內科晨會: \n時間: 07:30~08:30  \n主題: 大內科晨會\n地點: 6F大禮堂 \n主講者:藍晧珉醫師" }],
+        21: [{ label: "CR teaching", text: "提醒:\n明日晨會: CR teaching \n時間: 07:45~08:30\n地點: 3樓會議室" }],
+        22: [{ label: "大內科晨會", text: "提醒:  \n12/22(二)大內科晨會: \n時間: 07:30~08:30  \n主題: 大內科晨會\n地點: 醫學大樓12F內科討論室 \n主講者:王姵璇醫師" }],
+        23: [{ label: "CR teaching", text: "提醒:\n明日晨會: CR teaching \n時間: 07:45~08:30\n地點: 3樓會議室" }],
+        24: [{ label: "大內科晨會", text: "提醒:  \n12/24(四)大內科晨會: \n時間: 07:30~08:30  \n主題: 大內科晨會\n地點: 6F大禮堂 \n主講者:廖子翔醫師、楊舜如醫師" }, { label: "教學門診", text: "提醒: \n12/24(四)蔡凱帆醫師教學門診:\n時間: AM 08:30\n地點: 教學門診區\n參加人員: 張淳硯、黃珮瑜、楊舜如" }],
+        28: [{ label: "Morbidity and Mortality", text: "提醒: \n12/28(一)晨會:\n時間: 07:30~08:30 \n主題: Morbidity and Mortality\n地點: 3樓會議室\n主講者/主持人: 林以恒/黃富誠醫師、邱千華醫師" }],
+        30: [{ label: "CR teaching", text: "提醒:\n明日晨會: CR teaching \n時間: 07:45~08:30\n地點: 3樓會議室" }],
+        31: [{ label: "大內科晨會", text: "提醒:  \n12/31(四)大內科晨會: \n時間: 07:30~08:30  \n主題: 大內科晨會\n地點: 6F大禮堂 \n主講者:李亨醫師、黃威智醫師" }, { label: "超長期暨座談會", text: "提醒:  \n12/31(四)會議(附午餐): \n時間: 11:30~12:30  \n主題: 超長期、14天再入院暨住院醫師座談會\n地點: 三樓會議室\n主講者: 黃富誠醫師\n參加人員: 全體輪訓PGY、R、Clerk" }]
+      },
+      /* 休假工作分配(第5頁):休假與 COVER 依序一對一;HD/R3 列 → 吳至真的洗腎室、楊舜如的普會 */
+      cover: {
+        1: [{ off: "吳映竺", by: "林以恒" }, { off: "周裕軒", by: "雅夙" }, { off: "許淑雅(Day)", by: "黃珮瑜" }, { off: "施若琪(Day)", by: "蔡侑澂" }],
+        2: [{ off: "黃詠恩", by: "潘惠珍" }],
+        4: [{ off: "林以恒", by: "吳映竺" }, { off: "周裕軒", by: "雅夙" }, { off: "施若琪(Day)", by: "蔡侑澂" }, { off: "吳至真(PM)的洗腎室", by: "王麒翔" }],
+        7: [{ off: "林以恒", by: "吳映竺" }, { off: "潘惠珍(Day)", by: "黃詠恩" }, { off: "雅夙(Day)", by: "周裕軒" }, { off: "黃珮瑜", by: "許淑雅" }, { off: "吳至真(Day)的洗腎室", by: "賴弘強" }],
+        8: [{ off: "黃詠恩", by: "潘惠珍" }, { off: "雅夙(Day)", by: "周裕軒" }],
+        9: [{ off: "周裕軒", by: "雅夙" }],
+        10: [{ off: "雅夙(Day)", by: "周裕軒" }, { off: "黃珮瑜", by: "許淑雅" }, { off: "蔡侑澂(PM)", by: "施若琪" }],
+        11: [{ off: "周裕軒(補休)", by: "雅夙" }, { off: "許淑雅(Day)", by: "黃珮瑜" }, { off: "吳至真(PM)的洗腎室", by: "賴弘強" }],
+        14: [{ off: "周裕軒(Day)", by: "雅夙" }],
+        15: [{ off: "施若琪(Day)", by: "蔡侑澂" }],
+        16: [{ off: "黃珮瑜", by: "許淑雅" }, { off: "施若琪(Day)", by: "黃詠恩" }, { off: "楊舜如(PM)的普會", by: "黃富誠" }],
+        17: [{ off: "林以恒", by: "吳映竺" }, { off: "周裕軒", by: "雅夙" }],
+        18: [{ off: "吳映竺", by: "林以恒" }],
+        21: [{ off: "林以恒(Day)", by: "吳映竺" }, { off: "黃詠恩", by: "潘惠珍" }, { off: "楊舜如(補休)的普會", by: "黃富誠" }],
+        22: [{ off: "黃珮瑜", by: "許淑雅" }],
+        23: [{ off: "吳映竺", by: "林以恒" }, { off: "高瑞璋(Day)", by: "施若琪" }],
+        24: [{ off: "黃詠恩", by: "潘惠珍" }, { off: "許淑雅(Day)", by: "周裕軒" }, { off: "高瑞璋(Day)", by: "施若琪" }],
+        28: [{ off: "吳映竺(補休)", by: "林以恒" }, { off: "雅夙(Day)", by: "周裕軒" }, { off: "黃珮瑜(Day)", by: "許淑雅" }, { off: "高瑞璋", by: "施若琪" }, { off: "楊舜如(Day)的普會", by: "黃富誠" }],
+        29: [{ off: "林以恒", by: "吳映竺" }, { off: "周裕軒", by: "雅夙" }],
+        30: [{ off: "吳映竺", by: "林以恒" }, { off: "黃珮瑜", by: "許淑雅" }],
+        31: [{ off: "吳映竺(Day)", by: "林以恒" }, { off: "黃詠恩", by: "潘惠珍" }, { off: "楊舜如(PM)的普會", by: "黃富誠" }]
+      },
+      directory: [
+        { name: "簡玉樹", code: "1271", phone: "56066" },
+        { name: "陳靖博", code: "1464", phone: "56061" },
+        { name: "李建德", code: "4005", phone: "56067" },
+        { name: "李志雄", code: "4228", phone: "56068" },
+        { name: "李文欽", code: "4580", phone: "56140" },
+        { name: "鄭本忠", code: "4620", phone: "56817" },
+        { name: "陳德全", code: "4671", phone: "56075" },
+        { name: "楊智超", code: "4806", phone: "56081" },
+        { name: "吳建興", code: "4802", phone: "56082" },
+        { name: "李隆志", code: "5239", phone: "56083" },
+        { name: "邱鼎育", code: "6284", phone: "56877" },
+        { name: "邱千華", code: "6367", phone: "56457" },
+        { name: "李岳庭", code: "6322", phone: "56284" },
+        { name: "郭韋宏", code: "6489", phone: "56045" },
+        { name: "賴育城", code: "6655", phone: "56135" },
+        { name: "黃鏘綺", code: "6646", phone: "56080" },
+        { name: "傅崇銘", code: "7978", phone: "66032" },
+        { name: "周嘉安", code: "6734", phone: "56813" },
+        { name: "王○一", code: "9101", phone: "69283" },
+        { name: "蔡凱帆", code: "9042", phone: "68814" },
+        { name: "吳柏融", code: "9043", phone: "68824" },
+        { name: "許淳惟", code: "5827", phone: "30370" },
+        { name: "梁鴻華", code: "6949", phone: "30350" },
+        { name: "劉志翰", code: "9339", phone: "56319" },
+        { name: "陳興暐", code: "9559", phone: "56002" },
+        { name: "劉庭均", code: "1550", phone: "35828" },
+        { name: "郭柏彥", code: "9674", phone: "56808" },
+        { name: "林均叡", code: "9734", phone: "56795" },
+        { name: "陳幸祐", code: "9874", phone: "69109" },
+        { name: "蕭啓安", code: "J050", phone: "53865" },
+        { name: "王振宇", code: "J147", phone: "10803" },
+        { name: "王麒翔", code: "J148", phone: "10806" },
+        { name: "賴弘強", code: "9916", phone: "56509" },
+        { name: "王韋婷", code: "J001", phone: "69167" },
+        { name: "李宜蓉", code: "J007", phone: "69173" },
+        { name: "王劭璿", code: "J089", phone: "69150" },
+        { name: "郭坤宙", code: "J109", phone: "39793" },
+        { name: "許瑞廷", code: "J193", phone: "10683" },
+        { name: "曾珮禎", code: "J358", phone: "31516" },
+        { name: "黃富誠", code: "E106", phone: "10358" }
+      ]
+    },
     "2026-11": {   /* 十一月 */
       /* 晨會及科務活動 — 班表第1頁(含大內科晨會、全院演講、重症課程;已排除 CR teaching、教學住診/門診/病例迴診) */
       meetings: {
