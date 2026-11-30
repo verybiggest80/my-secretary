@@ -48,5 +48,8 @@ NOTICES = {
 CONSULT_HELPER = [{'from': 1, 'to': 15, 'name': '郭坤宙'}]          # 普通照會 (F2 郭坤宙 協助):會診 F 標記
 ROUND_HELPER = [{'days': [3, 22, 28], 'name': '郭坤宙'},              # 復健大樓:特定日期的人寫在前面
                 {'from': 1, 'to': 31, 'name': '許瑞廷'}]
+# 使用者另外告知、PDF 還沒改的代查異動:(日, 班, 醫師, 有無 F)
+ROUND_F_FIX = [(18, 'A', '賴育城', False),   # 11/30 告知:原 12/18 代查賴育城取消
+               (4, 'A', '賴育城', True)]     # 改成 12/4 代查
 WARD_CR = [{'from': 1, 'to': 31, 'name': '黃富誠'}]                     # 病房CR/PD/Portable Renal Echo
 ICU_MED, ICU_SURG = [], []                                             # 舊格式(內ICU/外ICU 期間)才用

@@ -24,6 +24,14 @@ O = json.load(open(os.path.join(work, 'oncall.json'), encoding='utf-8'))['oncall
 T = json.load(open(os.path.join(work, 'tables.json'), encoding='utf-8'))
 S = lambda s: json.dumps(s, ensure_ascii=False)
 
+# 使用者另外告知、PDF 還沒改的代查異動:(日, 班, 醫師, 有無 F)
+for d, sh, doc, on in cfg.get('ROUND_F_FIX', []):
+    rows = [r for r in R.get(str(d), []) if r['shift'] == sh and r['doctor'] == doc]
+    if not rows: print(f'問題:ROUND_F_FIX 找不到 {d}日 {sh}班 {doc},請對照最新班表')
+    for r in rows:
+        if on: r['f'] = 1
+        else: r.pop('f', None)
+
 
 def js(v):
     if isinstance(v, str): return S(v)
