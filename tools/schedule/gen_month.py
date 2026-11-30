@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""把解析結果 + 手動設定寫進 js/schedule-data.js(在 repo 根目錄執行)。
+
+用法:
+  python tools/schedule/gen_month.py <YYYY-MM> <工作資料夾>
+工作資料夾要有:rounds.json(p3_rounds.py)、oncall.json(p4_oncall.py)、tables.json(p2_tables.py)
+手動設定:tools/schedule/months/YYYY-MM.py(會議、病房CR提醒、helpers)
+  - 同月份已存在時整段取代,可以重複執行(使用者更新 PDF 後重跑即可)
+  - 雲端班表卡片放最前面(頁面圖數量依 files/schedule-YYYY-MM/*.jpg)
+  - 通訊錄沿用最近一個月;updated 改成今天
+"""
+import sys, os, re, json, glob, runpy, datetime, io
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import schedule_lib  # noqa: E402
+
+ym, work = sys.argv[1], sys.argv[2]
+Y, M = map(int, ym.split('-'))
+schedule_lib.set_month(Y, M)
+cfg = runpy.run_path(os.path.join(HERE, 'months', f'{ym}.py'))
+R = json.load(open(os.path.join(work, 'rounds.json'), encoding='utf-8'))['rounds']
+O = json.load(open(os.path.join(work, 'oncall.json'), encoding='utf-8'))['oncallB']
+T = json.load(open(os.path.join(work, 'tables.json'), encoding='utf-8'))
+S = lambda s: json.dumps(s, ensure_ascii=False)
+
+
+def js(v):
+    if isinstance(v, str): return S(v)
+    if isinstance(v, bool): return 'true' if v else 'false'
+    if isinstance(v, (int, float)): return str(v)
+    if isinstance(v, list): return '[' + ', '.join(js(x) for x in v) + ']'
+    if isinstance(v, dict): return '{ ' + ', '.join(f'{k}: {js(x)}' for k, x in v.items()) + ' }'
+    raise TypeError(v)
+
+
+def daymap(m, ind, per=8):
+    items = [f'{int(k)}: {S(v)}' for k, v in sorted(m.items(), key=lambda kv: int(kv[0]))]
+    if not items: return '{}'
+    lines = [', '.join(items[i:i + per]) for i in range(0, len(items), per)]
+    return '{\n' + ',\n'.join(ind + '  ' + l for l in lines) + '\n' + ind + '}'
+
+
+def listmap(m, ind):
+    rows = [f'{ind}  {int(k)}: [' + ', '.join(js(e) for e in v) + ']' for k, v in sorted(m.items(), key=lambda kv: int(kv[0]))]
+    if not rows: return '{}'
+    return '{\n' + ',\n'.join(rows) + '\n' + ind + '}'
+
+
+def meetmap(m, ind):
+    out = []
+    for k in sorted(m):
+        v = m[k]
+        if len(v) == 1: out.append(f'{ind}  {k}: [{js(v[0])}]')
+        else: out.append(f'{ind}  {k}: [\n' + ',\n'.join(f'{ind}    {js(e)}' for e in v) + f'\n{ind}  ]')
+    return '{\n' + ',\n'.join(out) + '\n' + ind + '}'
+
+
+def biglist(v, ind):
+    if len(v) <= 1: return js(v)
+    return '[\n' + ',\n'.join(f'{ind}  {js(e)}' for e in v) + f'\n{ind}]'
+
+
+path = 'js/schedule-data.js'
+src = io.open(path, encoding='utf-8').read()
+keys = re.findall(r'^    "(\d{4}-\d{2})": \{', src, re.M)
+prev = [k for k in keys if k != ym]
+if not prev: sys.exit('找不到其他月份可以沿用通訊錄')
+pa = src.index(f'    "{prev[0]}": {{')
+pblk = src[pa:]
+dir_block = pblk[pblk.index('      directory: ['):]
+dir_block = dir_block[:dir_block.index('\n      ]') + len('\n      ]')]
+
+I = '      '
+licu = T.get('licu') or ''
+blk = f'''    "{ym}": {{   /* {M}月({cfg.get('NOTE', '')}) */
+      /* 晨會及科務活動(排除 CR teaching、教學住診/門診/病歷迴診) */
+      meetings: {meetmap(cfg['MEETINGS'], I)},
+      /* 腎超/健診與復大查房;查房 f: 1 = 日期前有 F(總醫師代查),* 標記不使用 */
+      vsDuty: {{
+        echoAM: {daymap(T['echoAM'], I + '  ')},
+        echoPM: {daymap(T['echoPM'], I + '  ')},
+        health: {daymap(T['health'], I + '  ')},
+        rounds: {listmap(R, I + '  ')}
+      }},
+      /* 會診:一般病房 / 全ICU / LICU;沒有排的日子(假日)由值班醫師負責 */
+      consult: {daymap(T['consult'], I)},
+      consultICU: {daymap(T['consultICU'], I)},
+      licu: {S(licu)},
+      /* 值班:B 班;沒有 B 班的日子顯示 A 班(A、A/A1、A/A2、A/S 都算 A 班) */
+      oncallB: {daymap(O, I)},
+      icuMed:  {js(cfg.get('ICU_MED', []))},
+      icuSurg: {js(cfg.get('ICU_SURG', []))},
+      /* 會診欄位日期前有 F → 總醫師協助 */
+      consultFx: {listmap(T['consultFx'], I)},
+      consultHelper: {biglist(cfg.get('CONSULT_HELPER', []), I)},
+      /* 復健大樓(查房 F → 代查):特定日期的人寫在前面 */
+      roundHelper: {biglist(cfg.get('ROUND_HELPER', []), I)},
+      /* 病房CR/PD/Portable Renal Echo */
+      wardCR: {biglist(cfg.get('WARD_CR', []), I)},
+      crNotices: {listmap(cfg['NOTICES'], I)},
+      /* 休假工作分配:休假與 COVER 依序一對一;HD/R3 列 → 某某的洗腎室 / 某某的普會 */
+      cover: {listmap(T['cover'], I)},
+{dir_block}
+    }},
+'''
+
+start_key = f'    "{ym}": {{'
+if start_key in src:
+    a = src.index(start_key)
+    nxt = [src.index(f'    "{k}": {{') for k in keys if src.index(f'    "{k}": {{') > a]
+    if not nxt: sys.exit('要取代的月份是最後一個月份,請手動處理')
+    src = src[:a] + blk + src[min(nxt):]
+else:
+    anchor = '  months: {\n'
+    if src.count(anchor) != 1: sys.exit('找不到 months: {')
+    src = src.replace(anchor, anchor + blk, 1)
+
+pages = sorted(glob.glob(f'files/schedule-{ym}/p*.jpg'), key=lambda p: int(re.search(r'p(\d+)\.jpg$', p).group(1)))
+if not pages: sys.exit(f'找不到 files/schedule-{ym}/p*.jpg,請先跑 render_pages.py')
+entry = ('    {\n      title: "腎臟科班表",\n'
+         f'      label: "{M}月腎臟科6合1班表",\n      month: "{ym}",\n'
+         f'      file: "files/schedule-{ym}.pdf",\n      pages: [\n'
+         + ',\n'.join(f'        "{p}"' for p in pages) + '\n      ]\n    },\n')
+m = re.search(r'    \{\n      title: "腎臟科班表",\n(?:(?!\n    \},).)*?file: "files/schedule-' + ym + r'\.pdf",.*?\n    \},\n', src, re.S)
+if m:
+    src = src[:m.start()] + entry + src[m.end():]
+else:
+    if src.count('  cloud: [\n') != 1: sys.exit('找不到 cloud: [')
+    src = src.replace('  cloud: [\n', '  cloud: [\n' + entry, 1)
+src = re.sub(r'updated: "\d{4}-\d{2}-\d{2}"', f'updated: "{datetime.date.today().isoformat()}"', src, count=1)
+io.open(path, 'w', encoding='utf-8', newline='\n').write(src)
+print(f'已寫入 {ym}:會議 {len(cfg["MEETINGS"])} 天、提醒 {len(cfg["NOTICES"])} 天、查房 {len(R)} 天、值班 {len(O)} 天、cover {len(T["cover"])} 天、雲端頁面 {len(pages)} 張')

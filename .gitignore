@@ -1,0 +1,5 @@
+# 班表解析工具的暫存與套件
+tools/schedule/work/
+tools/schedule/node_modules/
+__pycache__/
+*.pyc

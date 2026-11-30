@@ -1,0 +1,100 @@
+/* 12月班表的 jsdom 測試範例:假造日期與使用者姓名,檢查首頁提醒、Cover、臨床工作頁、班表頁、VS Duty。
+   用法(repo 根目錄):npm i --no-save jsdom --prefix tools/schedule && node tools/schedule/test_2026_12.js
+   下個月複製一份改預期值即可。 */
+const { JSDOM } = require(require.resolve('jsdom', { paths: [__dirname, process.cwd()] }));
+const fs = require('fs');
+const D = require('path').resolve(__dirname, '..', '..') + '/';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let fails = 0;
+const ok = (c, msg) => { console.log((c ? '  ✓ ' : '  ✗ ') + msg); if (!c) fails++; };
+const txt = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
+function win([y, mo, d, h, mi = 0], ls = {}, scripts) {
+  const dom = new JSDOM('<!doctype html><html><body><h1 id="t"></h1><button id="hb"></button><button id="gb"></button><section id="root" class="page active"></section></body></html>', { runScripts: 'outside-only', url: 'https://example.test/' });
+  const w = dom.window;
+  w.eval(`(function(){const R=Date;const FIX=new R(${y},${mo - 1},${d},${h},${mi},0).getTime();const S=R.now();class FD extends R{constructor(...a){if(a.length===0){super(FIX+(R.now()-S))}else{super(...a)}} static now(){return FIX+(R.now()-S)}};window.Date=FD;})()`);
+  let copied = null;
+  Object.defineProperty(w.navigator, 'clipboard', { value: { writeText: (t) => { copied = t; return Promise.resolve(); } } });
+  w.scrollTo = () => {};
+  for (const [k, v] of Object.entries(ls)) w.localStorage.setItem('sec_' + k, JSON.stringify(v));
+  w.Pages = {};
+  for (const f of scripts) w.eval(fs.readFileSync(D + f, 'utf8'));
+  w.getCopied = () => copied;
+  return w;
+}
+const HOME = ['js/store.js', 'js/schedule-data.js', 'js/pages/home.js'];
+const WORK = ['js/store.js', 'js/vault.js', 'js/schedule-data.js', 'js/pages/work.js'];
+function home(dt, name) {
+  const w = win(dt, { realName: name, role: 'resident' }, HOME);
+  const $ = (id) => w.document.getElementById(id);
+  w.Pages.home.init($('root'), { navigate() {}, headerBtn: $('hb'), gearBtn: $('gb'), titleEl: $('t') });
+  w.Pages.home.show();
+  return w;
+}
+const coverMsgs = (w) => [...w.document.querySelectorAll('.cover-msg')].map(txt);
+(async () => {
+  console.log('\n[首頁 明日會議提醒]');
+  let w = home([2026, 11, 30, 21], '黃富誠');
+  const mts = [...w.document.querySelectorAll('.mt-item')].map(txt);
+  console.log('    明日會議:', mts.join(' | '));
+  ok(mts.length === 1 && mts[0].includes('晨會:Orientation'), '11/30 晚上看明天(12/1):Orientation');
+  const crs = [...w.document.querySelectorAll('.mt-cr-t')].map(txt);
+  ok(JSON.stringify(crs) === JSON.stringify(['📣 提醒 腎臟科Orientation']), '12月病房CR 黃富誠 看到 Orientation 提醒:' + crs.join(','));
+  w.document.querySelector('.cr-copy').click(); await sleep(10);
+  ok(w.getCopied().includes('12/1(二)晨會') && w.getCopied().includes('主講者: 黃富誠醫師'), '複製內容正確');
+  w = home([2026, 11, 30, 21], '曾珮禎');
+  ok(w.document.querySelectorAll('.mt-cr').length === 0, '曾珮禎(11月病房CR)12/1 不再出現提醒');
+  w = home([2026, 12, 8, 20], '黃富誠');
+  ok([...w.document.querySelectorAll('.mt-cr-t')].map(txt).join(',') === '📣 提醒 南區病理討論會預報', '12/8 晚上看 12/9:南區病理討論會預報 提醒');
+  w.document.querySelector('.cr-copy').click(); await sleep(10);
+  console.log('    ' + w.getCopied().replace(/\n/g, ' ⏎ '));
+
+  console.log('\n[首頁 Cover]');
+  w = home([2026, 12, 7, 10], '許瑞廷');
+  console.log('    許瑞廷 12/7:', coverMsgs(w).join(' | '));
+  ok(coverMsgs(w).some((m) => m.includes('代查') && m.includes('B班') && m.includes('邱鼎育')), '許瑞廷 12/7 代查 B班 邱鼎育');
+  w = home([2026, 12, 3, 10], '許瑞廷');
+  ok(!coverMsgs(w).some((m) => m.includes('代查')), '12/3 由郭坤宙代查,許瑞廷沒有');
+  w = home([2026, 12, 3, 10], '郭坤宙');
+  console.log('    郭坤宙 12/3:', coverMsgs(w).join(' | '));
+  ok(coverMsgs(w).some((m) => m.includes('代查') && m.includes('劉庭均')) && coverMsgs(w).some((m) => m.includes('幫忙會診') && m.includes('一般病房，賴弘強醫師')), '郭坤宙 12/3 代查 + 幫忙會診');
+  w = home([2026, 12, 16, 10], '郭坤宙');
+  ok(!coverMsgs(w).some((m) => m.includes('幫忙會診')), '12/16 之後沒有幫忙會診');
+  w = home([2026, 12, 16, 10], '黃富誠');
+  console.log('    黃富誠 12/16:', coverMsgs(w).join(' | '));
+  ok(coverMsgs(w).some((m) => m.includes('楊舜如(PM)的普會')), '黃富誠 12/16 Cover 楊舜如(PM)的普會');
+  w = home([2026, 12, 1, 9], '林以恒');
+  ok(coverMsgs(w).some((m) => m.includes('Cover吳映竺')), '林以恒 12/1 Cover 吳映竺');
+
+  console.log('\n[臨床工作頁]');
+  const work = (dt) => { const ww = win(dt, {}, WORK); ww.Pages.work.init(ww.document.getElementById('root')); ww.Pages.work.show(); return ww; };
+  const tiles = (ww) => [...ww.document.querySelectorAll('.doc-tile')].map((t) => txt(t.querySelector('h3')) + ':' + txt(t.querySelector('.doc-name')) + (t.querySelector('.doc-note') ? '(' + txt(t.querySelector('.doc-note')) + ')' : ''));
+  w = work([2026, 11, 30, 21]); w.document.getElementById('w-day').click();
+  console.log('    11/30 看明日:', tiles(w).join(' | '), '|', txt(w.document.getElementById('w-echo')));
+  ok(tiles(w).join('|') === '🩺 病房會診:王劭璿|🌙 值班:傅崇銘|🫁 ICU:傅崇銘|🛏 LICU:李隆志', '12/1 會診/值班/ICU/LICU');
+  ok(txt(w.document.getElementById('w-echo')).includes('上午許淳惟') && txt(w.document.getElementById('w-echo')).includes('下午王韋婷'), '12/1 腎超 上午許淳惟/下午王韋婷');
+  w = work([2026, 12, 1, 6]);
+  console.log('    12/1 06:00:', tiles(w).join(' | '));
+  ok(tiles(w)[1] === '🌙 值班:王麒翔(11/30 值班・07:30 交接)', '12/1 清晨值班仍是 11/30 王麒翔');
+  w = work([2026, 12, 25, 10]);
+  console.log('    12/25:', tiles(w).join(' | '), '|', txt(w.document.getElementById('w-echo')));
+  ok(tiles(w)[0].startsWith('🩺 病房會診:王振宇(假日') && tiles(w)[2].startsWith('🫁 ICU:王振宇(假日'), '12/25 假日 會診/ICU 改值班醫師王振宇');
+  w = work([2026, 12, 10, 10]);
+  ok(tiles(w)[1] === '🌙 值班:賴弘強', '12/10 沒有 B 班 → A 班賴弘強');
+
+  console.log('\n[班表頁 復大分區 / 雲端]');
+  w = win([2026, 12, 8, 10], {}, WORK); w.Pages.work.init(w.document.getElementById('root')); w.Pages.work.show('schedule');
+  const zone = txt(w.document.querySelector('.work-card'));
+  console.log('    12/8:', zone.slice(0, 260));
+  ok(zone.includes('〈A1238〉') && zone.includes('〈A5679〉') && zone.includes('代查'), '12/8 C班 A1238/A5679 與 代查標記');
+  const clouds = [...w.document.querySelectorAll('.work-card h2')].map(txt).filter((t) => t.includes('☁️'));
+  ok(clouds[0] === '☁️ 腎臟科班表' && txt(w.document.querySelector('.cloud-open').closest('.work-card')).includes('12月腎臟科6合1班表'), '雲端班表 12月在最前面;' + clouds.join('/'));
+  ok(!txt(w.document.getElementById('root')).includes('11月腎臟科6合1班表'), '12/8 已不顯示 11月卡片');
+
+  console.log('\n[VS Duty]');
+  w = win([2026, 12, 1, 10], { realName: '賴弘強', role: 'vs' }, ['js/store.js', 'js/schedule-data.js', 'js/pages/vsduty.js']);
+  w.Pages.vsduty.init(w.document.getElementById('root'), { titleEl: w.document.getElementById('t') }); w.Pages.vsduty.show();
+  const vt = txt(w.document.getElementById('root'));
+  console.log('    ' + vt.slice(0, 220));
+  ok(vt.length > 50 && !/undefined|NaN/.test(vt), 'VS Duty 12月正常顯示');
+  console.log(fails ? `\n❌ ${fails} 項失敗` : '\n✅ 全部通過');
+})().catch((e) => { console.error('ERR', e); process.exit(1); });
