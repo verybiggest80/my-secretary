@@ -136,7 +136,7 @@ window.Pages.work = (function () {
     };
   }
 
-  /* 腎超卡片(正方形):上午/下午各一塊,姓名一行、代號與電話一行 */
+  /* 腎超卡片(長條形):上午/下午左右兩塊,姓名一行、代號與電話一行 */
   function echoTile(info, word) {
     const row = (slot, doc) => `
       <div class="echo-blk">
@@ -144,10 +144,10 @@ window.Pages.work = (function () {
         ${doc ? `<div class="echo-meta">代號 <b>${esc(doc.code)}</b>・☎ <b>${esc(doc.phone)}</b></div>` : ''}
       </div>`;
     return `
-      <div class="tile square echo-tile" id="w-echo">
+      <div class="tile bar echo-tile" id="w-echo">
         <h3>${KIDNEY_SVG(17)} 腎超</h3>
         ${(info.echoAM || info.echoPM)
-          ? `<div>${row('上午', info.echoAM)}${row('下午', info.echoPM)}</div>`
+          ? `<div class="echo-row">${row('上午', info.echoAM)}${row('下午', info.echoPM)}</div>`
           : `<div class="tile-sub">${word}沒有排腎超</div>`}
       </div>`;
   }
@@ -203,24 +203,28 @@ window.Pages.work = (function () {
           </div>`;
       }
 
+      /* 排版:會診/值班/ICU 正方形 → 腎超、班表長條形 → 臨床幫手、醫師通訊錄正方形 */
       root.innerHTML = `
         ${dayBar}
         <div class="tile-grid">
           ${tilesHtml}
-          <div class="tile square" id="w-dir">
-            <h3>📖 醫師通訊錄</h3>
-            <div class="tile-icon" style="font-size:2rem">📖</div>
-            <div class="tile-sub">搜尋姓名・代號・電話</div>
+          <div class="tile bar nav-bar" id="w-schedule">
+            <div class="nav-ico">📅</div>
+            <div class="nav-txt">
+              <h3>班表</h3>
+              <div class="tile-sub">查看雲端/本機班表</div>
+            </div>
+            <div class="nav-chev">›</div>
           </div>
           <div class="tile square" id="w-helper">
             <h3>${KIDNEY_SVG(17)} 臨床幫手</h3>
             <div class="tile-icon">${KIDNEY_SVG(40)}</div>
             <div class="tile-sub">FF計算器・會診工具</div>
           </div>
-          <div class="tile square" id="w-schedule">
-            <h3>📅 班表</h3>
-            <div class="tile-icon" style="font-size:2rem">📅</div>
-            <div class="tile-sub">查看雲端/本機班表</div>
+          <div class="tile square" id="w-dir">
+            <h3>📖 醫師通訊錄</h3>
+            <div class="tile-icon" style="font-size:2rem">📖</div>
+            <div class="tile-sub">搜尋姓名・代號・電話</div>
           </div>
         </div>
         <div class="formula-hint" style="margin-top:8px">資料來源:${ymOf(now)} 班表(${SD ? SD.updated : '—'} 更新)</div>`;

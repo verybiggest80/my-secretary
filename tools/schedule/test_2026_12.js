@@ -94,6 +94,11 @@ const coverMsgs = (w) => [...w.document.querySelectorAll('.cover-msg')].map(txt)
   ok(tiles(w)[0].startsWith('🩺 病房會診:王振宇(假日') && tiles(w)[2].startsWith('🫁 ICU:王振宇(假日'), '12/25 假日 會診/ICU 改值班醫師王振宇');
   w = work([2026, 12, 10, 10]);
   ok(tiles(w)[1] === '🌙 值班:賴弘強', '12/10 沒有 B 班 → A 班賴弘強');
+  const order = [...w.document.querySelectorAll('.tile-grid > .tile')].map((t) => t.id + (t.classList.contains('bar') ? ':長條' : t.classList.contains('square') ? ':方' : ':?'));
+  console.log('    卡片順序:', order.join(' '));
+  ok(order.join(' ') === 'w-consult:方 w-oncall:方 w-icu:方 w-licu:方 w-echo:長條 w-schedule:長條 w-helper:方 w-dir:方', '排版:腎超/班表長條形,臨床幫手/通訊錄正方形在下面');
+  w.document.getElementById('w-schedule').click(); await sleep(10);
+  ok(txt(w.document.getElementById('root')).includes('復大分區'), '點班表長條卡片會打開班表頁');
 
   console.log('\n[班表頁 復大分區 / 雲端]');
   w = win([2026, 12, 8, 10], {}, WORK); w.Pages.work.init(w.document.getElementById('root')); w.Pages.work.show('schedule');

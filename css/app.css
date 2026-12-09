@@ -606,6 +606,18 @@ body {
 .echo-name { font-size: 1.12rem; font-weight: 700; color: var(--accent); }
 .echo-meta { font-size: .75rem; color: var(--text-2); margin-top: 2px; line-height: 1.4; }
 .echo-meta b { color: var(--text); font-weight: 600; }
+/* 腎超長條形:上午/下午左右並排 */
+.echo-tile.bar { justify-content: flex-start; gap: 8px; }
+.echo-row { display: grid; grid-template-columns: 1fr 1fr; }
+.echo-row .echo-blk { padding: 2px 0 2px 12px; min-width: 0; }
+.echo-row .echo-blk:first-child { padding-left: 0; padding-right: 12px; }
+.echo-row .echo-blk + .echo-blk { border-top: none; border-left: 1px solid var(--border); }
+/* 班表長條形:圖示、標題、箭頭一列 */
+.tile.nav-bar { flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; min-height: 72px; }
+.nav-bar .nav-ico { font-size: 1.9rem; line-height: 1; }
+.nav-bar .nav-txt { flex: 1; min-width: 0; }
+.nav-bar .nav-txt h3 { margin-bottom: 2px; }
+.nav-bar .nav-chev { font-size: 1.6rem; line-height: 1; color: var(--text-2); }
 
 /* To Do:修改提醒事項 */
 .todo-edit {
