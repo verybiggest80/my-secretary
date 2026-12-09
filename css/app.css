@@ -621,6 +621,9 @@ body {
 .nav-bar .nav-chev { flex: 0 0 40px; text-align: right; font-size: 1.6rem; line-height: 1; color: var(--text-2); }
 /* 復大分區「看整月」:住院醫師要代查的日子 */
 .t-proxy { background: var(--warn); }
+.t-swap { background: #7c3aed; }
+.pm-swap { color: #7c3aed; }
+@media (prefers-color-scheme: dark) { .pm-swap { color: #b39af3; } }
 .pm-date { font-weight: 700; flex: 0 0 auto; min-width: 4.6em; }
 .pm-shift { font-weight: 600; flex: 0 0 auto; }
 .rz-row.pm-past { opacity: .5; }

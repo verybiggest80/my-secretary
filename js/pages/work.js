@@ -294,7 +294,20 @@ window.Pages.work = (function () {
     return roundZones(md, day, (r) => r.f);
   }
 
-  /* 「看整月」:當月月曆標出要代查的日子(類似主治醫師版的班表一覽),下方列代查明細 */
+  /* 復健大樓交換日:當天由特定日期(days)的人負責,和該期間原本負責(from/to)的人不同。
+     使用者是其中一人時回傳另一人的名字,否則回傳 null(例:12月許瑞廷全月,3、22、28 與郭坤宙交換) */
+  function rehabSwap(md, day, name) {
+    const same = (a, b) => a.includes(b) || b.includes(a);
+    const rules = md.roundHelper || [];
+    const sp = rules.find((r) => r.days && r.days.indexOf(day) >= 0);
+    const base = rules.find((r) => !r.days && day >= r.from && day <= r.to);
+    if (!sp || !base || same(sp.name, base.name)) return null;
+    if (same(name, sp.name)) return base.name;
+    if (same(name, base.name)) return sp.name;
+    return null;
+  }
+
+  /* 「看整月」:當月月曆標出要代查(代)與復健大樓交換(換)的日子,類似主治醫師版的班表一覽;下方列明細 */
   function proxyMonthCard(target) {
     const card = document.createElement('div');
     card.className = 'work-card';
@@ -320,11 +333,19 @@ window.Pages.work = (function () {
     const rows = [];
     for (let d = 1; d <= days; d++) {
       const z = myProxyZones(md, d, name);
+      const partner = rehabSwap(md, d, name);
       const dow = new Date(y, m, d).getDay();
+      const tags = (z.length ? '<i class="t-proxy">代</i>' : '') + (partner ? '<i class="t-swap">換</i>' : '');
       const cls = ['cal-cell', (dow === 0 || dow === 6) ? 'cal-we' : '',
-        (isThisMonth && d === now.getDate()) ? 'cal-today' : '', z.length ? 'cal-has' : ''].filter(Boolean).join(' ');
-      cells += `<div class="${cls}" data-day="${d}"><span class="cal-d">${d}</span><span class="cal-tags">${z.length ? '<i class="t-proxy">代</i>' : ''}</span></div>`;
+        (isThisMonth && d === now.getDate()) ? 'cal-today' : '', tags ? 'cal-has' : ''].filter(Boolean).join(' ');
+      cells += `<div class="${cls}" data-day="${d}"><span class="cal-d">${d}</span><span class="cal-tags">${tags}</span></div>`;
       const past = isThisMonth && d < now.getDate();
+      if (partner) rows.push(`
+        <div class="rz-row${past ? ' pm-past' : ''}">
+          <span class="pm-date">${m + 1}/${d}(${WK[dow]})</span>
+          <span class="pm-shift pm-swap">換</span>
+          <span class="rz-reg">與 <b>${esc(partner)}</b> 交換復健大樓</span>
+        </div>`);
       z.forEach((s) => s.docs.forEach((doc) => rows.push(`
         <div class="rz-row${past ? ' pm-past' : ''}">
           <span class="pm-date">${m + 1}/${d}(${WK[dow]})</span>
@@ -334,10 +355,10 @@ window.Pages.work = (function () {
         </div>`)));
     }
     card.innerHTML = head +
-      `<div class="cal-legend"><i class="t-proxy">代</i>${esc(name)} 要幫忙代查復大</div>
+      `<div class="cal-legend"><i class="t-proxy">代</i>${esc(name)} 要幫忙代查復大　<i class="t-swap">換</i>復健大樓交換</div>
        <div class="cal-grid">${cells}</div>
-       <div class="section-label" style="margin:14px 0 6px">代查明細</div>
-       ${rows.length ? rows.join('') : '<div class="empty-hint" style="padding:8px 0">這個月沒有要代查的日子</div>'}`;
+       <div class="section-label" style="margin:14px 0 6px">明細</div>
+       ${rows.length ? rows.join('') : '<div class="empty-hint" style="padding:8px 0">這個月沒有要代查或交換的日子</div>'}`;
     card.querySelectorAll('button.rz-name').forEach((b) =>
       b.addEventListener('click', () => credOverlay(b.dataset.doc)));
     return card;
