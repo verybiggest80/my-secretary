@@ -60,6 +60,14 @@ const coverMsgs = (w) => [...w.document.querySelectorAll('.cover-msg')].map(txt)
   w = home([2026, 12, 18, 10], '許瑞廷');
   console.log('    許瑞廷 12/18:', coverMsgs(w).join(' | '));
   ok(!coverMsgs(w).some((m) => m.includes('代查')), '12/18 不用代查');
+  w = home([2026, 12, 11, 10], '許瑞廷');
+  console.log('    許瑞廷 12/11:', coverMsgs(w).join(' | '));
+  const m11 = coverMsgs(w).filter((m) => m.includes('代查'));
+  ok(m11.length === 2 && m11.some((m) => m.includes('A班') && m.includes('H3') && m.includes('王劭璿')) && m11.some((m) => m.includes('B班') && m.includes('B5') && m.includes('傅崇銘')), '許瑞廷 12/11 代查 A班 H區 王劭璿 + B班 B區 傅崇銘');
+  for (const d of [21, 29]) {
+    w = home([2026, 12, d, 10], '許瑞廷');
+    ok(!coverMsgs(w).some((m) => m.includes('代查')), `12/${d} 不用代查`);
+  }
   w = home([2026, 12, 3, 10], '郭坤宙');
   console.log('    郭坤宙 12/3:', coverMsgs(w).join(' | '));
   ok(coverMsgs(w).some((m) => m.includes('代查') && m.includes('劉庭均')) && coverMsgs(w).some((m) => m.includes('幫忙會診') && m.includes('一般病房，賴弘強醫師')), '郭坤宙 12/3 代查 + 幫忙會診');
