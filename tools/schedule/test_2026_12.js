@@ -109,6 +109,29 @@ const coverMsgs = (w) => [...w.document.querySelectorAll('.cover-msg')].map(txt)
   ok(clouds[0] === '☁️ 腎臟科班表' && txt(w.document.querySelector('.cloud-open').closest('.work-card')).includes('12月腎臟科6合1班表'), '雲端班表 12月在最前面;' + clouds.join('/'));
   ok(!txt(w.document.getElementById('root')).includes('11月腎臟科6合1班表'), '12/8 已不顯示 11月卡片');
 
+  console.log('\n[復大分區 看整月]');
+  const sched = (dt, ls2) => { const ww = win(dt, ls2, WORK); ww.Pages.work.init(ww.document.getElementById('root')); ww.Pages.work.show('schedule'); return ww; };
+  const btns = (ww) => [...ww.document.querySelectorAll('.rz-btns .cover-btn')].map(txt);
+  const proxyDays = (ww) => [...ww.document.querySelectorAll('#rz-month-card .cal-cell.cal-has')].map((c) => +c.dataset.day);
+  w = sched([2026, 12, 9, 10], { realName: '許瑞廷' });
+  ok(btns(w).join(',') === '看看明天,看看帳密,看整月', '住院醫師版按鈕:看看明天、看看帳密、看整月(最右邊)');
+  ok(!w.document.getElementById('rz-month-card'), '按之前沒有月曆');
+  w.document.getElementById('rz-month').click(); await sleep(10);
+  console.log('    許瑞廷 代查日:', proxyDays(w).join(','));
+  ok(proxyDays(w).join(',') === '4,7,8,10,11,14,16,23', '許瑞廷 12月代查日 4,7,8,10,11,14,16,23(3/22/28 是郭坤宙;18/21/29 已改走)');
+  const det = [...w.document.querySelectorAll('#rz-month-card .rz-row')].map(txt);
+  console.log('    明細:', det.slice(0, 5).join(' | '));
+  ok(det.length === 9 && det.some((t) => t.startsWith('12/11(五) A班 王劭璿')) && det.some((t) => t.startsWith('12/11(五) B班 傅崇銘')), '代查明細 9 筆,含 12/11 A班王劭璿、B班傅崇銘');
+  ok(w.document.querySelectorAll('#rz-month-card .pm-past').length === 3, '12/9 以前的 3 筆(4、7、8)變淡');
+  ok(btns(w)[2] === '收起整月', '展開後按鈕變「收起整月」');
+  w.document.getElementById('rz-month').click(); await sleep(10);
+  ok(!w.document.getElementById('rz-month-card'), '再按一次收起');
+  w = sched([2026, 12, 9, 10], { realName: '郭坤宙' });
+  w.document.getElementById('rz-month').click(); await sleep(10);
+  ok(proxyDays(w).join(',') === '3,28', '郭坤宙 12月代查日 3,28');
+  w = sched([2026, 12, 9, 10], { realName: '賴弘強', role: 'vs' });
+  ok(!w.document.getElementById('rz-month') && btns(w).join(',') === '看看明天', '主治醫師版沒有看整月');
+
   console.log('\n[VS Duty]');
   w = win([2026, 12, 1, 10], { realName: '賴弘強', role: 'vs' }, ['js/store.js', 'js/schedule-data.js', 'js/pages/vsduty.js']);
   w.Pages.vsduty.init(w.document.getElementById('root'), { titleEl: w.document.getElementById('t') }); w.Pages.vsduty.show();

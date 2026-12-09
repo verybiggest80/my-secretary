@@ -47,6 +47,7 @@ window.Pages.work = (function () {
   const fileStore = window.Store.fileStore;
 
   let zoneTomorrow = false;   /* 復大分區卡片:false=今天, true=明天 */
+  let zoneMonth = false;      /* 復大分區「看整月」:展開當月代查月曆(住院醫師版) */
   let menuTomorrow = false;   /* 臨床工作首頁:false=今日, true=明日 */
 
   /* 區域代號依開頭字母(A/B/H)分色 */
@@ -59,9 +60,9 @@ window.Pages.work = (function () {
     }).join(',');
   }
 
-  /* 復大查房:當日依班別彙整「誰負責哪一格」,同班別同醫師的多格合併 */
-  function roundZones(md, day) {
-    const list = (md && md.vsDuty && md.vsDuty.rounds && md.vsDuty.rounds[day]) || [];
+  /* 復大查房:當日依班別彙整「誰負責哪一格」,同班別同醫師的多格合併;pick 可只取部分格子 */
+  function roundZones(md, day, pick) {
+    const list = ((md && md.vsDuty && md.vsDuty.rounds && md.vsDuty.rounds[day]) || []).filter(pick || (() => true));
     const shifts = [];
     list.forEach((r) => {
       let sh = shifts.find((x) => x.shift === r.shift);
@@ -285,6 +286,63 @@ window.Pages.work = (function () {
     card.querySelector('#dir-q').addEventListener('input', (e) => draw(e.target.value));
   }
 
+  /* 住院醫師當天要代查的格子:roundHelper 當天負責人是自己,且查房日期前有 F(同首頁 Cover 規則) */
+  function myProxyZones(md, day, name) {
+    const inRule = (r) => (r.days ? r.days.indexOf(day) >= 0 : (day >= r.from && day <= r.to));
+    const rh = (md.roundHelper || []).find(inRule);
+    if (!rh || !(rh.name.includes(name) || name.includes(rh.name))) return [];
+    return roundZones(md, day, (r) => r.f);
+  }
+
+  /* 「看整月」:當月月曆標出要代查的日子(類似主治醫師版的班表一覽),下方列代查明細 */
+  function proxyMonthCard(target) {
+    const card = document.createElement('div');
+    card.className = 'work-card';
+    card.id = 'rz-month-card';
+    const y = target.getFullYear(), m = target.getMonth();
+    const head = `<h2>🗓 ${m + 1} 月復大代查</h2>`;
+    const name = ((ls.get('realName', '') || '').trim()) || ((ls.get('userName', '') || '').trim());
+    const md = monthData(target);
+    if (!name) {
+      card.innerHTML = head + '<div class="empty-hint" style="padding:12px 0">請先到首頁右上角齒輪設置<b>真實姓名</b>,才能查詢代查日期</div>';
+      return card;
+    }
+    if (!md) {
+      card.innerHTML = head + `<div class="empty-hint" style="padding:12px 0">${ymOf(target)} 班表尚未更新</div>`;
+      return card;
+    }
+    const now = new Date();
+    const isThisMonth = now.getFullYear() === y && now.getMonth() === m;
+    const WK = '日一二三四五六';
+    const days = new Date(y, m + 1, 0).getDate();
+    let cells = [...WK].map((w, i) => `<div class="cal-head${i === 0 || i === 6 ? ' cal-we' : ''}">${w}</div>`).join('');
+    for (let i = new Date(y, m, 1).getDay(); i > 0; i--) cells += '<div class="cal-cell cal-empty"></div>';
+    const rows = [];
+    for (let d = 1; d <= days; d++) {
+      const z = myProxyZones(md, d, name);
+      const dow = new Date(y, m, d).getDay();
+      const cls = ['cal-cell', (dow === 0 || dow === 6) ? 'cal-we' : '',
+        (isThisMonth && d === now.getDate()) ? 'cal-today' : '', z.length ? 'cal-has' : ''].filter(Boolean).join(' ');
+      cells += `<div class="${cls}" data-day="${d}"><span class="cal-d">${d}</span><span class="cal-tags">${z.length ? '<i class="t-proxy">代</i>' : ''}</span></div>`;
+      const past = isThisMonth && d < now.getDate();
+      z.forEach((s) => s.docs.forEach((doc) => rows.push(`
+        <div class="rz-row${past ? ' pm-past' : ''}">
+          <span class="pm-date">${m + 1}/${d}(${WK[dow]})</span>
+          <span class="pm-shift">${esc(s.shift)}班</span>
+          <button class="rz-name" data-doc="${esc(doc.name)}">${esc(doc.name)}</button>
+          <span class="rz-reg">〈${doc.regions.map(zoneHtml).join('〉和〈')}〉</span>
+        </div>`)));
+    }
+    card.innerHTML = head +
+      `<div class="cal-legend"><i class="t-proxy">代</i>${esc(name)} 要幫忙代查復大</div>
+       <div class="cal-grid">${cells}</div>
+       <div class="section-label" style="margin:14px 0 6px">代查明細</div>
+       ${rows.length ? rows.join('') : '<div class="empty-hint" style="padding:8px 0">這個月沒有要代查的日子</div>'}`;
+    card.querySelectorAll('button.rz-name').forEach((b) =>
+      b.addEventListener('click', () => credOverlay(b.dataset.doc)));
+    return card;
+  }
+
   /* ---------- 班表原檔 ---------- */
   function renderSchedule() {
     root.innerHTML = '';
@@ -316,6 +374,7 @@ window.Pages.work = (function () {
       `<div class="rz-btns">
          <button id="rz-toggle" class="cover-btn">${zoneTomorrow ? '回到今天' : '看看明天'}</button>
          ${isResident ? '<button id="rz-creds" class="cover-btn">看看帳密</button>' : ''}
+         ${isResident ? `<button id="rz-month" class="cover-btn">${zoneMonth ? '收起整月' : '看整月'}</button>` : ''}
        </div>`);
     zc.querySelector('#rz-toggle').addEventListener('click', () => {
       zoneTomorrow = !zoneTomorrow;
@@ -323,12 +382,25 @@ window.Pages.work = (function () {
     });
     const credsBtn = zc.querySelector('#rz-creds');
     if (credsBtn) credsBtn.addEventListener('click', renderCreds);
+    const monthBtn = zc.querySelector('#rz-month');
+    if (monthBtn) monthBtn.addEventListener('click', () => {
+      zoneMonth = !zoneMonth;
+      renderSchedule();
+      /* 捲到月曆,避開頂部固定的標題列 */
+      const mc = root.querySelector('#rz-month-card');
+      if (mc) {
+        const hd = document.querySelector('.app-header');
+        const off = (hd ? hd.getBoundingClientRect().height : 0) + 8;
+        window.scrollTo({ top: mc.getBoundingClientRect().top + window.scrollY - off, behavior: 'smooth' });
+      }
+    });
     /* 點醫師姓名 → 疊層顯示該醫師帳密(僅住院醫師版) */
     if (isResident) {
       zc.querySelectorAll('button.rz-name').forEach((b) =>
         b.addEventListener('click', () => credOverlay(b.dataset.doc)));
     }
     root.appendChild(zc);
+    if (isResident && zoneMonth) root.appendChild(proxyMonthCard(target));
 
     /* 雲端班表:隨網站部署,所有裝置皆可開啟(每個檔案一張卡片) */
     const SD = window.ScheduleData;
