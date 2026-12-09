@@ -699,18 +699,22 @@ window.Pages.work = (function () {
     back.appendChild(box);
     const close = () => back.remove();
     back.addEventListener('click', (e) => { if (e.target === back) close(); });
+    /* 標題:名字旁顯示醫師代號(取自醫師通訊錄) */
+    const doc = allDirectory().find((x) => x.name === String(name).replace(/\*$/, '').trim());
+    const codeTag = doc && doc.code ? `<span class="cv-code">代號 <b>${esc(doc.code)}</b></span>` : '';
+    const title = (n, lock) => `<h3>${lock ? '🔒 ' : ''}${esc(n)}${codeTag}</h3>`;
 
     function draw() {
       if (!V().available()) {
-        box.innerHTML = `<h3>${esc(name)}</h3><div class="cv-hint">此瀏覽器不支援加密儲存</div>`;
+        box.innerHTML = `${title(name)}<div class="cv-hint">此瀏覽器不支援加密儲存</div>`;
         return;
       }
       if (!V().unlocked()) {
-        box.innerHTML = `<h3>${esc(name)}</h3><div class="cv-hint">開啟中…</div>`;
-        const fail = () => { box.innerHTML = `<h3>${esc(name)}</h3><div class="cv-hint">帳密資料無法開啟,請重新整理後再試</div>`; };
+        box.innerHTML = `${title(name)}<div class="cv-hint">開啟中…</div>`;
+        const fail = () => { box.innerHTML = `${title(name)}<div class="cv-hint">帳密資料無法開啟,請重新整理後再試</div>`; };
         V().open().then((ok) => {
           if (ok) { draw(); return; }
-          box.innerHTML = `<h3>🔒 ${esc(name)}</h3>`;
+          box.innerHTML = title(name, true);
           box.appendChild(pinForm('unlock', () => { migrate().then(draw, fail); }, MIGRATE_HINT));
           box.querySelector('.work-card').classList.add('cv-inline');
         }).catch(fail);
@@ -718,14 +722,14 @@ window.Pages.work = (function () {
       }
       const it = V().find(name);
       if (!it) {
-        box.innerHTML = `<h3>${esc(name)}</h3>
+        box.innerHTML = `${title(name)}
           <div class="cv-hint">尚未建立這位醫師的帳密</div>
           <button class="btn-primary" id="cv-new">去新增</button>`;
         box.querySelector('#cv-new').addEventListener('click', () => { close(); goEditor(''); });
         return;
       }
       box.innerHTML = `
-        <h3>${esc(it.name)}</h3>
+        ${title(it.name)}
         <div class="cv-line"><span class="cv-k">帳號</span><span class="cv-v" id="cv-ac">${esc(it.account || '—')}</span><button class="cv-cp" data-t="ac">複製</button></div>
         <div class="cv-line"><span class="cv-k">密碼</span><span class="cv-v" id="cv-pw">${esc(it.password || '—')}</span><button class="cv-eye">隱藏</button><button class="cv-cp" data-t="pw">複製</button></div>
         ${it.note ? `<div class="cv-note">${esc(it.note)}</div>` : ''}

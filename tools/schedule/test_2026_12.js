@@ -144,6 +144,13 @@ const coverMsgs = (w) => [...w.document.querySelectorAll('.cover-msg')].map(txt)
   w = sched([2026, 12, 9, 10], { realName: '賴弘強', role: 'vs' });
   ok(!w.document.getElementById('rz-month') && btns(w).join(',') === '看看明天', '主治醫師版沒有看整月');
 
+  console.log('\n[點醫師名字 → 帳密疊層顯示代號]');
+  w = sched([2026, 12, 9, 10], { realName: '許瑞廷' });
+  [...w.document.querySelectorAll('button.rz-name')].find((b) => b.dataset.doc === '賴弘強').click(); await sleep(50);
+  const cvh = txt(w.document.querySelector('.cv-box h3'));
+  console.log('    疊層標題:', cvh);
+  ok(cvh.startsWith('賴弘強') && cvh.includes('代號 9916'), '賴弘強 旁邊顯示代號 9916(同醫師通訊錄)');
+
   console.log('\n[VS Duty]');
   w = win([2026, 12, 1, 10], { realName: '賴弘強', role: 'vs' }, ['js/store.js', 'js/schedule-data.js', 'js/pages/vsduty.js']);
   w.Pages.vsduty.init(w.document.getElementById('root'), { titleEl: w.document.getElementById('t') }); w.Pages.vsduty.show();
