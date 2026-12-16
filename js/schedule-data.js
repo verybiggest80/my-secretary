@@ -19,6 +19,25 @@ window.ScheduleData = {
       ]
     },
     {
+      title: "大內科班表",
+      label: "12月大內科班表",
+      month: "2026-12",
+      file: "files/medicine-2026-12.xlsx",
+      pages: [
+        "files/medicine-2026-12/p1.jpg",
+        "files/medicine-2026-12/p2.jpg",
+        "files/medicine-2026-12/p3.jpg",
+        "files/medicine-2026-12/p4.jpg",
+        "files/medicine-2026-12/p5.jpg",
+        "files/medicine-2026-12/p6.jpg",
+        "files/medicine-2026-12/p7.jpg",
+        "files/medicine-2026-12/p8.jpg",
+        "files/medicine-2026-12/p9.jpg",
+        "files/medicine-2026-12/p10.jpg",
+        "files/medicine-2026-12/p11.jpg"
+      ]
+    },
+    {
       title: "腎臟科班表",
       label: "11月腎臟科6合1班表",
       month: "2026-11",
