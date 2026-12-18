@@ -109,6 +109,19 @@ const coverMsgs = (w) => [...w.document.querySelectorAll('.cover-msg')].map(txt)
   ok(clouds[0] === '☁️ 腎臟科班表' && txt(w.document.querySelector('.cloud-open').closest('.work-card')).includes('12月腎臟科6合1班表'), '雲端班表 12月在最前面;' + clouds.join('/'));
   ok(!txt(w.document.getElementById('root')).includes('11月腎臟科6合1班表'), '12/8 已不顯示 11月卡片');
 
+  console.log('\n[雲端班表 單頁浮出]');
+  w.document.querySelector('.cloud-open').click(); await sleep(10);
+  const pimgs = [...w.document.querySelectorAll('.zoom-inner img')];
+  ok(pimgs.length > 1, '開啟後列出各頁:' + pimgs.length + ' 頁');
+  pimgs[2].click(); await sleep(10);
+  let lb = w.document.querySelector('.lb');
+  ok(lb && lb.querySelector('.lb-img').getAttribute('src') === pimgs[2].getAttribute('src') && txt(lb.querySelector('.lb-info')) === `第 3 / ${pimgs.length} 頁`, '點第3頁 → 只有第3頁浮出');
+  ok(!w.document.querySelector('.zoom-inner').style.width, '整份班表沒有跟著放大');
+  w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight' }));
+  ok(txt(lb.querySelector('.lb-info')) === `第 4 / ${pimgs.length} 頁`, '可換到下一頁');
+  lb.querySelector('.lb-close').click();
+  ok(!w.document.querySelector('.lb'), '按 ✕ 關閉');
+
   console.log('\n[復大分區 看整月]');
   const sched = (dt, ls2) => { const ww = win(dt, ls2, WORK); ww.Pages.work.init(ww.document.getElementById('root')); ww.Pages.work.show('schedule'); return ww; };
   const btns = (ww) => [...ww.document.querySelectorAll('.rz-btns .cover-btn')].map(txt);

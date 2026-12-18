@@ -816,6 +816,13 @@ window.Pages.work = (function () {
       .map((src, i) => `<img src="${esc(src)}" alt="${esc(opts.label || '')}第${i + 1}頁" loading="lazy">`).join('');
     scroll.appendChild(inner);
     root.appendChild(scroll);
+    /* 點某一頁:該頁浮出,可單獨雙指縮放 */
+    if (opts.tapToFloat) {
+      [...inner.querySelectorAll('img')].forEach((img, i) => {
+        img.style.cursor = 'zoom-in';
+        img.addEventListener('click', () => pageLightbox(opts.srcs, i, opts.label));
+      });
+    }
 
     if (opts.fileUrl) {
       const dl = document.createElement('a');
@@ -870,11 +877,139 @@ window.Pages.work = (function () {
     window.scrollTo(0, 0);
   }
 
+  /* 單頁浮出檢視:雙指縮放、單指拖曳、點兩下放大/還原、未放大時左右滑換頁 */
+  function pageLightbox(srcs, start, label) {
+    const old = document.querySelector('.lb');
+    if (old) old.remove();
+    let idx = start;
+    const lb = document.createElement('div');
+    lb.className = 'lb';
+    lb.innerHTML = `
+      <div class="lb-top">
+        <span class="lb-info"></span>
+        <button class="lb-close" aria-label="關閉">✕</button>
+      </div>
+      <div class="lb-stage"><img class="lb-img" alt=""></div>
+      <div class="lb-hint">雙指縮放・點兩下放大/還原・左右滑換頁</div>`;
+    document.body.appendChild(lb);
+    const stage = lb.querySelector('.lb-stage');
+    const img = lb.querySelector('.lb-img');
+    const info = lb.querySelector('.lb-info');
+    let s = 1, tx = 0, ty = 0;
+    const apply = (anim) => {
+      img.style.transition = anim ? 'transform .2s ease' : 'none';
+      img.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+    };
+    const clamp = () => {
+      const W = stage.clientWidth, H = stage.clientHeight;
+      const w = img.offsetWidth, h = img.offsetHeight;
+      const mx = Math.max(0, (s * w - W) / 2), my = Math.max(0, (s * h - H) / 2);
+      tx = Math.min(mx, Math.max(-mx, tx));
+      ty = Math.min(my, Math.max(-my, ty));
+    };
+    const reset = (anim) => { s = 1; tx = 0; ty = 0; apply(anim); };
+    const show = (i) => {
+      idx = i;
+      img.src = srcs[i];
+      img.alt = `${label || ''}第${i + 1}頁`;
+      info.textContent = srcs.length > 1 ? `第 ${i + 1} / ${srcs.length} 頁` : '';
+      reset(false);
+    };
+    const close = () => { lb.remove(); document.removeEventListener('keydown', onKey); };
+    const onKey = (e) => {
+      if (e.key === 'Escape') close();
+      else if (e.key === 'ArrowRight' && idx < srcs.length - 1) show(idx + 1);
+      else if (e.key === 'ArrowLeft' && idx > 0) show(idx - 1);
+    };
+    document.addEventListener('keydown', onKey);
+    lb.querySelector('.lb-close').addEventListener('click', close);
+
+    /* 以舞台中心為原點的座標 */
+    const rel = (x, y) => {
+      const r = stage.getBoundingClientRect();
+      return { x: x - r.left - r.width / 2, y: y - r.top - r.height / 2 };
+    };
+    const mid = (t) => rel((t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2);
+    const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const zoomAt = (ns, p) => {
+      ns = Math.min(8, Math.max(1, ns));
+      const ix = (p.x - tx) / s, iy = (p.y - ty) / s;
+      s = ns; tx = p.x - s * ix; ty = p.y - s * iy;
+      clamp();
+    };
+
+    let mode = '', d0 = 0, s0 = 1, ix0 = 0, iy0 = 0, px = 0, py = 0, sx = 0, sy = 0, moved = false, lastTap = 0;
+    stage.addEventListener('touchstart', (e) => {
+      const t = e.touches;
+      if (t.length === 2) {
+        mode = 'pinch'; d0 = dist(t); s0 = s;
+        const m = mid(t);
+        ix0 = (m.x - tx) / s; iy0 = (m.y - ty) / s;
+      } else if (t.length === 1) {
+        mode = 'pan'; moved = false;
+        px = sx = t[0].clientX; py = sy = t[0].clientY;
+      }
+    }, { passive: true });
+    stage.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      const t = e.touches;
+      if (mode === 'pinch' && t.length === 2) {
+        const m = mid(t);
+        s = Math.min(8, Math.max(1, s0 * dist(t) / d0));
+        tx = m.x - s * ix0; ty = m.y - s * iy0;
+        clamp(); apply(false);
+      } else if (mode === 'pan' && t.length === 1) {
+        const x = t[0].clientX, y = t[0].clientY;
+        if (Math.abs(x - sx) > 8 || Math.abs(y - sy) > 8) moved = true;
+        if (s > 1) { tx += x - px; ty += y - py; clamp(); apply(false); }
+        px = x; py = y;
+      }
+    }, { passive: false });
+    stage.addEventListener('touchend', (e) => {
+      if (mode === 'pinch') {
+        if (e.touches.length === 1) {   // 放開一指:接著單指拖曳
+          mode = 'pan'; moved = true;
+          px = sx = e.touches[0].clientX; py = sy = e.touches[0].clientY;
+        } else if (!e.touches.length) mode = '';
+        if (s < 1.05) reset(true);
+        return;
+      }
+      if (mode !== 'pan' || e.touches.length) return;
+      mode = '';
+      const c = e.changedTouches[0];
+      const dx = c.clientX - sx, dy = c.clientY - sy;
+      if (!moved) {
+        const now = Date.now();
+        if (now - lastTap < 300) {
+          lastTap = 0;
+          if (s > 1) reset(true); else { zoomAt(2.5, rel(c.clientX, c.clientY)); apply(true); }
+        } else lastTap = now;
+        return;
+      }
+      if (s === 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        const n = idx + (dx < 0 ? 1 : -1);
+        if (n >= 0 && n < srcs.length) show(n);
+      } else if (s === 1 && dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.5) close();  // 往下滑關閉
+    });
+    /* 電腦:滑鼠點兩下、滾輪縮放 */
+    stage.addEventListener('dblclick', (e) => {
+      if (s > 1) reset(true); else { zoomAt(2.5, rel(e.clientX, e.clientY)); apply(true); }
+    });
+    stage.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      zoomAt(s * (e.deltaY < 0 ? 1.15 : 1 / 1.15), rel(e.clientX, e.clientY));
+      if (s < 1.05) reset(false); else apply(false);
+    }, { passive: false });
+    window.addEventListener('resize', () => { if (lb.isConnected) { clamp(); apply(false); } });
+
+    show(start);
+  }
+
   /* ---------- 雲端班表閱覽器 ---------- */
   function renderCloudViewer(entry) {
     imageViewer({
       backLabel: '班表', onBack: renderSchedule,
-      srcs: entry.pages || [], label: entry.label,
+      srcs: entry.pages || [], label: entry.label, tapToFloat: true,
       fileUrl: entry.file, fileLabel: '下載原始檔案'
     });
   }
