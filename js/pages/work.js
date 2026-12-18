@@ -532,6 +532,20 @@ window.Pages.work = (function () {
       root.appendChild(w);
       return;
     }
+    /* --- 帳密卡片排在最上方,圖片備份在下方;免 PIN 直接開啟(舊版 PIN 保險箱需輸入最後一次 PIN 轉換) --- */
+    const slot = document.createElement('div');
+    root.appendChild(slot);
+    const showCard = () => { slot.innerHTML = ''; slot.appendChild(credCard()); };
+    const fail = () => {
+      slot.innerHTML = '<div class="work-card"><h2>🔑 帳密</h2><div class="empty-hint" style="padding:16px 0">帳密資料無法開啟,請重新整理後再試</div></div>';
+    };
+    if (V().unlocked()) showCard();
+    else {
+      V().open().then((ok) => {
+        if (ok) { showCard(); return; }
+        slot.appendChild(pinForm('unlock', () => { migrate().then(showCard, fail); }, MIGRATE_HINT));
+      }).catch(fail);
+    }
     /* --- 圖片/PDF 附件(沿用原本的本機檔案儲存) --- */
     const fcard = document.createElement('div');
     fcard.className = 'work-card';
@@ -597,20 +611,6 @@ window.Pages.work = (function () {
     refresh().catch(() => {
       body.innerHTML = '<div class="empty-hint" style="padding:16px 0">此瀏覽器無法使用本機儲存(可能是無痕模式)</div>';
     });
-    /* --- 帳密卡片排在圖片備份下方;免 PIN 直接開啟(舊版 PIN 保險箱需輸入最後一次 PIN 轉換) --- */
-    const slot = document.createElement('div');
-    root.appendChild(slot);
-    const showCard = () => { slot.innerHTML = ''; slot.appendChild(credCard()); };
-    const fail = () => {
-      slot.innerHTML = '<div class="work-card"><h2>🔑 帳密</h2><div class="empty-hint" style="padding:16px 0">帳密資料無法開啟,請重新整理後再試</div></div>';
-    };
-    if (V().unlocked()) showCard();
-    else {
-      V().open().then((ok) => {
-        if (ok) { showCard(); return; }
-        slot.appendChild(pinForm('unlock', () => { migrate().then(showCard, fail); }, MIGRATE_HINT));
-      }).catch(fail);
-    }
     window.scrollTo(0, 0);
   }
 
@@ -635,7 +635,7 @@ window.Pages.work = (function () {
         ? items.map((it) => `
           <div class="cv-row">
             <span class="cv-nm">${esc(it.name)}</span>
-            <span class="cv-ac">${esc(it.account || '')}</span>
+            <span class="cv-ac"><span>帳號 ${esc(it.account || '—')}</span><span>密碼 ${esc(it.password || '—')}</span></span>
             <button class="cv-edit" data-n="${esc(it.name)}">編輯</button>
             <button class="cv-del" data-n="${esc(it.name)}">✕</button>
           </div>`).join('')

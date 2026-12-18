@@ -645,3 +645,4 @@ body {
 }
 .todo-save { background: var(--accent); color: #fff; }
 .todo-cancel { background: var(--accent-soft); color: var(--accent); }
+.cv-ac span { display: block; }
