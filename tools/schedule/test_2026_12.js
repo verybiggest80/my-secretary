@@ -70,9 +70,22 @@ const coverMsgs = (w) => [...w.document.querySelectorAll('.cover-msg')].map(txt)
   }
   w = home([2026, 12, 3, 10], '郭坤宙');
   console.log('    郭坤宙 12/3:', coverMsgs(w).join(' | '));
-  ok(coverMsgs(w).some((m) => m.includes('代查') && m.includes('劉庭均')) && coverMsgs(w).some((m) => m.includes('幫忙會診') && m.includes('一般病房，賴弘強醫師')), '郭坤宙 12/3 代查 + 幫忙會診');
+  ok(coverMsgs(w).some((m) => m.includes('代查') && m.includes('劉庭均')) && !coverMsgs(w).some((m) => m.includes('幫忙會診')), '郭坤宙 12/3 代查;切片二線換給許瑞廷');
+  w = home([2026, 12, 3, 10], '許瑞廷');
+  ok(coverMsgs(w).some((m) => m.includes('幫忙會診') && m.includes('一般病房，賴弘強醫師') && m.includes('上限4張')), '許瑞廷 12/3 交換日接切片二線:幫忙會診 上限4張');
+  w = home([2026, 12, 14, 10], '郭坤宙');
+  ok(coverMsgs(w).some((m) => m.includes('幫忙會診') && m.includes('一般病房，劉庭均醫師') && m.includes('上限4張')), '郭坤宙 12/14 會診 F:劉庭均 上限4張');
   w = home([2026, 12, 16, 10], '郭坤宙');
-  ok(!coverMsgs(w).some((m) => m.includes('幫忙會診')), '12/16 之後沒有幫忙會診');
+  ok(coverMsgs(w).some((m) => m.includes('普通照會，楊舜如 PM off') && m.includes('4張')), '郭坤宙 12/16 楊舜如 PM off:Cover 會診 4 張');
+  w = home([2026, 12, 21, 10], '郭坤宙');
+  ok(coverMsgs(w).some((m) => m.includes('普通照會，楊舜如 補休') && m.includes('7張')), '郭坤宙 12/21 楊舜如 補休:Cover 會診 7 張');
+  w = home([2026, 12, 22, 10], '許瑞廷');
+  ok(!coverMsgs(w).some((m) => m.includes('幫忙會診')), '許瑞廷 12/22 交換日,楊舜如沒休假:不用幫忙會診');
+  w = home([2026, 12, 28, 10], '許瑞廷');
+  console.log('    許瑞廷 12/28:', coverMsgs(w).join(' | '));
+  ok(coverMsgs(w).some((m) => m.includes('普通照會，楊舜如 Day off') && m.includes('7張')), '許瑞廷 12/28 交換日接切片二線:楊舜如 Day off,Cover 會診 7 張');
+  w = home([2026, 12, 28, 10], '郭坤宙');
+  ok(!coverMsgs(w).some((m) => m.includes('幫忙會診')), '郭坤宙 12/28 換給許瑞廷:不用幫忙會診');
   w = home([2026, 12, 16, 10], '黃富誠');
   console.log('    黃富誠 12/16:', coverMsgs(w).join(' | '));
   ok(coverMsgs(w).some((m) => m.includes('楊舜如(PM)的普會')), '黃富誠 12/16 Cover 楊舜如(PM)的普會');

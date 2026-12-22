@@ -115,13 +115,25 @@ window.Pages.home = (function () {
           const mine = pairs.filter((p) => p.by.includes(q) || q.includes(p.by));
           /* 負責期間:days 指定特定日期(優先),或 from/to 區間 */
           const inRule = (r) => (r.days ? r.days.indexOf(day) >= 0 : (day >= r.from && day <= r.to));
-          /* 會診欄位日期前有 F → 當期負責的總醫師要幫忙會診 */
-          const hp = (md.consultHelper || []).find(inRule);
-          const isHelper = !!hp && (hp.name.includes(q) || q.includes(hp.name));
-          /* consultFx:{日: [{where, vs}]};舊格式 consultF 只有日期 */
+          const isMe = (n) => !!n && (n.includes(q) || q.includes(n));
+          /* 切片二線(幫忙會診的總醫師):consultHelper(普通照會協助)優先,否則 biopsy2;
+             復健大樓交換日(roundHelper 的 days 那位與 from/to 那位不同人)兩人連切片二線一起對調 */
+          let second = ((md.consultHelper || []).find(inRule) || (md.biopsy2 || []).find(inRule) || {}).name || '';
+          const rhDay = (md.roundHelper || []).find((r) => r.days && r.days.indexOf(day) >= 0);
+          const rhAll = (md.roundHelper || []).find((r) => !r.days && day >= r.from && day <= r.to);
+          if (second && rhDay && rhAll && rhDay.name !== rhAll.name) {
+            if (second === rhDay.name) second = rhAll.name;
+            else if (second === rhAll.name) second = rhDay.name;
+          }
+          const isHelper = isMe(second);
+          /* 規則1:當期有普通照會住院醫師 → 她休假(7張)或值班隔天 PM off(4張)時切片二線要 Cover 會診 */
+          const res = (md.consultResident || []).find(inRule);
+          const resOffs = (isHelper && res && md.consultResidentOff && md.consultResidentOff[day]) || [];
+          /* 規則2:當期沒有普通照會住院醫師 → 會診欄位日期前有 F 的那天要幫忙會診(上限4張)
+             consultFx:{日: [{where, vs}]};舊格式 consultF 只有日期 */
           const fx = (md.consultFx && md.consultFx[day]) ||
             ((md.consultF || []).indexOf(day) >= 0 ? [{}] : []);
-          const helpConsult = isHelper && fx.length > 0;
+          const helpConsult = isHelper && !res && fx.length > 0;
           /* 復大查房日期前有 F → 當期負責的總醫師要代查 */
           const rh = (md.roundHelper || []).find(inRule);
           const mineRounds = (!!rh && (rh.name.includes(q) || q.includes(rh.name)))
@@ -137,9 +149,14 @@ window.Pages.home = (function () {
             fx.forEach((f) => {
               const who = f.vs ? String(f.vs).split('/')[0].replace(/\*$/, '') + '醫師' : '';
               const where = f.where ? ` (區域: ${esc(f.where)}${who ? '，' + esc(who) : ''})` : '';
-              msgs.push(`<div class="cover-msg">你${word}要幫忙會診喔!${where}</div>`);
+              msgs.push(`<div class="cover-msg">你${word}要幫忙會診喔!${where} 上限4張</div>`);
             });
           }
+          resOffs.forEach((o) => {
+            const pm = /PM/i.test(o.type || '');
+            const kind = pm ? 'PM off' : (!o.type || o.type === 'Day') ? 'Day off' : o.type;
+            msgs.push(`<div class="cover-msg">你${word}要幫忙會診喔! (普通照會，${esc(o.name)} ${esc(kind)}) ${pm ? 4 : 7}張</div>`);
+          });
           if (mine.length) {
             /* 同一天可能被列為多筆 Cover,休假名單相同時只顯示一次 */
             const offs = [];

@@ -55,5 +55,7 @@ ROUND_F_FIX = [(18, 'A', '賴育城', False),   # 11/30 告知:原 12/18 代查�
                (11, 'A', '王劭璿', True),    # 改成 12/11 A班 H區(王劭璿當天 B班那格不代查)
                (21, 'A', '傅崇銘', False),   # 12/9 告知:原 12/21 代查傅崇銘取消
                (11, 'B', '傅崇銘', True)]    # 改成 12/11 B班
+BIOPSY2 = [{'from': 1, 'to': 31, 'name': '郭坤宙'}]                    # 切片 Renal Biopsy (二線 F2 郭坤宙):幫忙會診
+CONSULT_RESIDENT = [{'from': 16, 'to': 31, 'name': '楊舜如'}]          # 普通照會:R3 楊舜如 (12/16~12/31);沒有住院醫師的月份給 []
 WARD_CR = [{'from': 1, 'to': 31, 'name': '黃富誠'}]                     # 病房CR/PD/Portable Renal Echo
 ICU_MED, ICU_SURG = [], []                                             # 舊格式(內ICU/外ICU 期間)才用

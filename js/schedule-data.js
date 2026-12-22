@@ -175,6 +175,16 @@ window.ScheduleData = {
         14: [{ where: "一般病房", vs: "劉庭均/王劭璿*" }]
       },
       consultHelper: [{ from: 1, to: 15, name: "郭坤宙" }],
+      /* 切片 Renal Biopsy 二線:要幫忙會診的總醫師(復健大樓交換日由交換的人負責) */
+      biopsy2: [{ from: 1, to: 31, name: "郭坤宙" }],
+      /* 普通照會住院醫師;她休假(取自休假工作分配 HD/R3 列「某某的普會」)時切片二線 Cover 會診:PM off 4 張,其他 7 張 */
+      consultResident: [{ from: 16, to: 31, name: "楊舜如" }],
+      consultResidentOff: {
+        16: [{ name: "楊舜如", type: "PM" }],
+        21: [{ name: "楊舜如", type: "補休" }],
+        28: [{ name: "楊舜如", type: "Day" }],
+        31: [{ name: "楊舜如", type: "PM" }]
+      },
       /* 復健大樓:F2 許瑞廷 12/1~12/31;F2 郭坤宙 負責 3、22、28
          使用者告知、PDF 未改的代查異動(見 months/2026-12.py 的 ROUND_F_FIX):
          12/18 賴育城 → 12/4;12/29 王劭璿 → 12/11 A班;12/21 傅崇銘 → 12/11 B班 */

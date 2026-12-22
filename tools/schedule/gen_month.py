@@ -33,6 +33,14 @@ for d, sh, doc, on in cfg.get('ROUND_F_FIX', []):
         else: r.pop('f', None)
 
 
+# 普通照會住院醫師的休假:休假工作分配 HD/R3 列「某某(PM)的普會」→ {日: [{name, type}]};沒有括號視為 Day
+RES_OFF = {}
+for d, arr in T['cover'].items():
+    for e in arr:
+        mm = re.match(r'^(.+?)(?:[((](.+?)[))])?的普會$', e['off'])
+        if mm: RES_OFF.setdefault(d, []).append({'name': mm.group(1), 'type': mm.group(2) or 'Day'})
+
+
 def js(v):
     if isinstance(v, str): return S(v)
     if isinstance(v, bool): return 'true' if v else 'false'
@@ -102,6 +110,11 @@ blk = f'''    "{ym}": {{   /* {M}月({cfg.get('NOTE', '')}) */
       /* 會診欄位日期前有 F → 總醫師協助 */
       consultFx: {listmap(T['consultFx'], I)},
       consultHelper: {biglist(cfg.get('CONSULT_HELPER', []), I)},
+      /* 切片 Renal Biopsy 二線:要幫忙會診的總醫師(復健大樓交換日由交換的人負責) */
+      biopsy2: {biglist(cfg.get('BIOPSY2', []), I)},
+      /* 普通照會住院醫師;她休假(取自休假工作分配 HD/R3 列「某某的普會」)時切片二線 Cover 會診:PM off 4 張,其他 7 張 */
+      consultResident: {biglist(cfg.get('CONSULT_RESIDENT', []), I)},
+      consultResidentOff: {listmap(RES_OFF, I)},
       /* 復健大樓(查房 F → 代查):特定日期的人寫在前面 */
       roundHelper: {biglist(cfg.get('ROUND_HELPER', []), I)},
       /* 病房CR/PD/Portable Renal Echo */
