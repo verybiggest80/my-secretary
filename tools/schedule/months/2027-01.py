@@ -54,6 +54,7 @@ CONSULT_HELPER = []                                                    # 普通�
 ROUND_HELPER = [{'days': [5, 13], 'name': '許瑞廷'},                    # 復健大樓:特定日期的人寫在前面
                 {'from': 1, 'to': 31, 'name': '郭坤宙'}]
 ROUND_F_FIX = []                                                       # 使用者另外告知、PDF 還沒改的代查異動
+ROUND_DROP = [(8, 'A', '邱千華', 'A1,A2')]                              # PDF 1/8 A班 A1 區同時印了邱千華、王振宇;12/31 使用者確認是王振宇
 BIOPSY2 = [{'from': 1, 'to': 31, 'name': '許瑞廷'}]                    # 切片 Renal Biopsy (二線:F2 許瑞廷)
 CONSULT_RESIDENT = [{'from': 1, 'to': 15, 'name': '顏于竣'}]           # 普通照會:R3 顏于竣(Cover 表寫 01/01~01/15;1/6 PM~1/13 休假)
 WARD_CR = [{'from': 1, 'to': 31, 'name': '曾珮禎'}]                    # 病房CR/PD/Portable Renal Echo

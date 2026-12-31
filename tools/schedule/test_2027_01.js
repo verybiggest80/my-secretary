@@ -97,6 +97,8 @@ const clouds = (w) => [...w.document.querySelectorAll('.cloud-open')].map((b) =>
   w = sched([2027, 1, 12, 10], {});
   const zone = txt(w.document.querySelector('.work-card'));
   ok(zone.includes('〈A1238〉') && zone.includes('〈A5679〉') && zone.includes('代查'), '1/12 C班 A1238 王劭璿 / A5679 吳建興、代查標記');
+  const r8 = w.ScheduleData.months['2027-01'].vsDuty.rounds[8].filter((r) => r.shift === 'A').map((r) => r.region.slice(0, 2) + r.doctor).join(',');
+  ok(r8 === 'A1王振宇,A3蔡凱帆,B5邱千華,H3陳德全', '1/8 A班每區剛好一位:' + r8);
   w = sched([2027, 1, 12, 10], { realName: '郭坤宙' });
   w.document.getElementById('rz-month').click(); await sleep(10);
   console.log('    郭坤宙 代:', tagDays(w, 't-proxy'), ' 換:', tagDays(w, 't-swap'));

@@ -79,7 +79,7 @@
 - `oncallB`:`{日: 姓名}`,取 B 班;沒有 B 班的日子取 A 班。值班卡片以每天 07:30 交接。
 - `consultFx`:會診欄日期前有 F 的日子,`{日: [{where: "一般病房" 或 "ICU", vs}]}`。`consultHelper`:p2 備註「普通照會…(F2 某某 協助)」的期間。沒有 F 標記的月份給 `{}` 與 `[]`。
 - `biopsy2`:p2 備註「切片 Renal Biopsy … (二線 某某)」的 `[{from, to, name}]`(months 檔 `BIOPSY2`)。`consultResident`:p2 備註「普通照會:R3 某某 (期間)」的住院醫師(months 檔 `CONSULT_RESIDENT`,沒有就給 `[]`)。`consultResidentOff`:`{日: [{name, type}]}`,gen_month 從 `cover` 的「某某(…)的普會」自動產生,type 是括號內文字(PM/Day/補休…,沒有括號算 Day)。
-- `roundHelper`:p2 備註「復健大樓」。只負責特定日期的人用 `{days: [...]}` 寫在前面,整個月的用 `{from, to}`。查房日期前有 F 的那天由他代查。使用者口頭告知、PDF 還沒改的代查異動寫在 months 檔的 `ROUND_F_FIX`(重跑 gen_month 會套用)。
+- `roundHelper`:p2 備註「復健大樓」。只負責特定日期的人用 `{days: [...]}` 寫在前面,整個月的用 `{from, to}`。查房日期前有 F 的那天由他代查。使用者口頭告知、PDF 還沒改的代查異動寫在 months 檔的 `ROUND_F_FIX`(重跑 gen_month 會套用);同一格印了兩位醫師、使用者確認後要拿掉的寫在 `ROUND_DROP`。
 - `wardCR`:p2 備註「病房CR/PD/Portable Renal Echo」的人。
 - `cover`:`{日: [{off, by}]}`。休假人員與 COVER 依順序一對一,保留 (Day)、(PM)、(補休)。HD/R3(或 HD/普會)列的「X→Y」寫成 off「X(…)的洗腎室」或「X(…)的普會」;「X→Y / Z」是 Y、Z 各一筆。Procedure 列不用,HD 標記不用管。
 - `directory`:沿用上個月,並與值班表的代號、GSM 核對。許瑞廷的 GSM 在 PDF 上常印成「`0683」,正確是 10683。

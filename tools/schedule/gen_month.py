@@ -32,6 +32,13 @@ for d, sh, doc, on in cfg.get('ROUND_F_FIX', []):
         if on: r['f'] = 1
         else: r.pop('f', None)
 
+# 同一格同一天印了兩位醫師,使用者確認後拿掉多的那位:(日, 班, 醫師, 區域開頭)
+for d, sh, doc, reg in cfg.get('ROUND_DROP', []):
+    rows = R.get(str(d), [])
+    keep = [r for r in rows if not (r['shift'] == sh and r['doctor'] == doc and r['region'].startswith(reg))]
+    if len(keep) != len(rows) - 1: print(f'問題:ROUND_DROP {d}日 {sh}班 {doc} 對到 {len(rows) - len(keep)} 筆,請對照最新班表')
+    R[str(d)] = keep
+
 
 # 普通照會住院醫師的休假:休假工作分配 HD/R3 列「某某(PM)的普會」→ {日: [{name, type}]};沒有括號視為 Day
 RES_OFF = {}
