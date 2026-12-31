@@ -128,7 +128,8 @@ window.Pages.work = (function () {
       consult: findDoc(consultName, md), consultNote,
       oncall, oncallNote,
       icu: findDoc(icuName, md), icuNote,
-      licu: findDoc(md.licu || null, md),
+      /* LICU:整個月同一人是字串;月中換人是 [{from, to, name}] */
+      licu: findDoc((Array.isArray(md.licu) ? inRange(md.licu) : md.licu) || null, md),
       icuMed: findDoc(inRange(md.icuMed), md),
       icuSurg: findDoc(inRange(md.icuSurg), md),
       /* 腎超(腎臟科班表):上午/下午負責超音波的主治醫師,沒排則為 null */

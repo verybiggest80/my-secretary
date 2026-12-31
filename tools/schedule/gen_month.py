@@ -38,7 +38,9 @@ RES_OFF = {}
 for d, arr in T['cover'].items():
     for e in arr:
         mm = re.match(r'^(.+?)(?:[((](.+?)[))])?的普會$', e['off'])
-        if mm: RES_OFF.setdefault(d, []).append({'name': mm.group(1), 'type': mm.group(2) or 'Day'})
+        if not mm: continue
+        v = {'name': mm.group(1), 'type': mm.group(2) or 'Day'}
+        if v not in RES_OFF.setdefault(d, []): RES_OFF[d].append(v)      # 「→Y / Z」兩人分擔時不要重複
 
 
 def js(v):
@@ -102,7 +104,7 @@ blk = f'''    "{ym}": {{   /* {M}月({cfg.get('NOTE', '')}) */
       /* 會診:一般病房 / 全ICU / LICU;沒有排的日子(假日)由值班醫師負責 */
       consult: {daymap(T['consult'], I)},
       consultICU: {daymap(T['consultICU'], I)},
-      licu: {S(licu)},
+      licu: {js(licu)},
       /* 值班:B 班;沒有 B 班的日子顯示 A 班(A、A/A1、A/A2、A/S 都算 A 班) */
       oncallB: {daymap(O, I)},
       icuMed:  {js(cfg.get('ICU_MED', []))},
@@ -137,18 +139,26 @@ else:
     if src.count(anchor) != 1: sys.exit('找不到 months: {')
     src = src.replace(anchor, anchor + blk, 1)
 
-pages = sorted(glob.glob(f'files/schedule-{ym}/p*.jpg'), key=lambda p: int(re.search(r'p(\d+)\.jpg$', p).group(1)))
-if not pages: sys.exit(f'找不到 files/schedule-{ym}/p*.jpg,請先跑 render_pages.py')
-entry = ('    {\n      title: "腎臟科班表",\n'
-         f'      label: "{M}月腎臟科6合1班表",\n      month: "{ym}",\n'
-         f'      file: "files/schedule-{ym}.pdf",\n      pages: [\n'
-         + ',\n'.join(f'        "{p}"' for p in pages) + '\n      ]\n    },\n')
-m = re.search(r'    \{\n      title: "腎臟科班表",\n(?:(?!\n    \},).)*?file: "files/schedule-' + ym + r'\.pdf",.*?\n    \},\n', src, re.S)
-if m:
-    src = src[:m.start()] + entry + src[m.end():]
-else:
-    if src.count('  cloud: [\n') != 1: sys.exit('找不到 cloud: [')
-    src = src.replace('  cloud: [\n', '  cloud: [\n' + entry, 1)
+
+def card(kind, title, label, ext):
+    """雲端班表卡片;頁面圖數量依 files/<kind>-YYYY-MM/p*.jpg,沒有圖就回傳 None"""
+    pages = sorted(glob.glob(f'files/{kind}-{ym}/p*.jpg'), key=lambda p: int(re.search(r'p(\d+)\.jpg$', p).group(1)))
+    if not pages: return None, 0
+    return ('    {\n      title: "' + title + '",\n'
+            f'      label: "{M}月{label}",\n      month: "{ym}",\n'
+            f'      file: "files/{kind}-{ym}.{ext}",\n      pages: [\n'
+            + ',\n'.join(f'        "{p}"' for p in pages) + '\n      ]\n    },\n'), len(pages)
+
+
+entry, npage = card('schedule', '腎臟科班表', '腎臟科6合1班表', 'pdf')
+if not entry: sys.exit(f'找不到 files/schedule-{ym}/p*.jpg,請先跑 render_pages.py')
+med, nmed = card('medicine', '大內科班表', '大內科班表', 'xlsx')          # 有跑 render_medicine.py 才有
+# 同月份的舊卡片先拿掉,再把新卡片放最前面(腎臟科在前、大內科在後)
+for kind in ('schedule', 'medicine') if med else ('schedule',):
+    src = re.sub(r'    \{\n      title: "[^"]*",\n      label: "[^"]*",\n      month: "' + ym + r'",\n      file: "files/' + kind
+                 + r'-[^"]*",\n      pages: \[[^\]]*\]\n    \},?\n', '', src)
+if src.count('  cloud: [\n') != 1: sys.exit('找不到 cloud: [')
+src = src.replace('  cloud: [\n', '  cloud: [\n' + entry + (med or ''), 1)
 src = re.sub(r'updated: "\d{4}-\d{2}-\d{2}"', f'updated: "{datetime.date.today().isoformat()}"', src, count=1)
 io.open(path, 'w', encoding='utf-8', newline='\n').write(src)
-print(f'已寫入 {ym}:會議 {len(cfg["MEETINGS"])} 天、提醒 {len(cfg["NOTICES"])} 天、查房 {len(R)} 天、值班 {len(O)} 天、cover {len(T["cover"])} 天、雲端頁面 {len(pages)} 張')
+print(f'已寫入 {ym}:會議 {len(cfg["MEETINGS"])} 天、提醒 {len(cfg["NOTICES"])} 天、查房 {len(R)} 天、值班 {len(O)} 天、cover {len(T["cover"])} 天、雲端頁面 腎臟科 {npage} 張、大內科 {nmed} 張')

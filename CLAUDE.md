@@ -28,7 +28,7 @@
 
 1. 改完的 JS 先跑 `node --check <檔案>`。
 2. `sw.js` 的 `const VERSION` 加一版(小修改 v1.91.0 → v1.91.1;新功能或新月份 v1.91.x → v1.92.0)。手機 App 靠這個自動更新。
-3. 測試:用 jsdom 假造日期與使用者姓名,實際跑頁面(範例:`tools/schedule/test_2026_12.js`)。
+3. 測試:用 jsdom 假造日期與使用者姓名,實際跑頁面(範例:`tools/schedule/test_2027_01.js`)。
 4. `git add -A`、`git commit -m "中文說明 (vX.Y.Z)"`、`git push`。
 5. 約 1 分鐘後打開 https://verybiggest80.github.io/my-secretary/sw.js 確認版本號已更新。
 
@@ -45,11 +45,12 @@
 ### 步驟
 
 1. 第一次使用先安裝套件:`pip install -r tools/schedule/requirements.txt`
-2. 產生頁面圖並逐頁看過,確認每頁是什麼表。頁序每個月不同(12 月:p1 晨會及科務活動、p2 腎超/會診/健診/備註、p3 復大查房、p4 值班表、p5 休假工作分配、p6 教學活動紀錄與教學門診名單)。
+2. 產生頁面圖並逐頁看過,確認每頁是什麼表。頁序每個月不同(12 月:p1 晨會及科務活動、p2 腎超/會診/健診/備註、p3 復大查房、p4 值班表、p5 休假工作分配、p6 教學活動紀錄與教學門診名單;1 月同 11 月共 8 頁:p1 晨會、p2 注意事項、p3 腎超/會診/健診、p4 備註與休假、p5 復大查房、p6 值班表、p7 Cover 表、p8 教學活動紀錄)。
    ```
    python tools/schedule/render_pages.py "C:\Claude\APP\01月腎臟科6合1班表.pdf" 2027-01
    ```
-3. 解析(輸出放 `tools/schedule/work/`):
+3. 值班表、查房表、Cover 表抽出來是亂碼時(11 月、1 月都是),先跑 `python tools/schedule/fix_fonts.py <pdf> tools/schedule/work/fixed.pdf`,之後的解析改用 `fixed.pdf`。
+   解析(輸出放 `tools/schedule/work/`):
    ```
    python tools/schedule/p4_oncall.py <pdf> <值班頁> 2027 1 tools/schedule/work/oncall.json
    python tools/schedule/p3_rounds.py <pdf> <查房頁> 2027 1 tools/schedule/work/rounds.json
@@ -58,7 +59,8 @@
    每支程式最後都會印「問題:」。不是「無」就對照頁面圖處理,不要硬寫。
 4. 複製 `tools/schedule/months/2026-12.py` 成新月份(例 `months/2027-01.py`),依會議表、教學門診名單、p2 備註改寫 `MEETINGS`、`NOTICES`、`CONSULT_HELPER`、`ROUND_HELPER`、`WARD_CR`。
 5. 寫入資料(同月份可重跑,會整段取代):`python tools/schedule/gen_month.py 2027-01 tools/schedule/work`
-6. 測試(複製 `test_2026_12.js` 改預期值)、`sw.js` 加版、commit、push。
+   使用者有給大內科班表 xlsx 時,先跑 `python tools/schedule/render_medicine.py <xlsx> 2027-01`,`gen_month.py` 會一起加上大內科卡片。
+6. 測試(複製 `test_2027_01.js` 改預期值)、`sw.js` 加版、commit、push。
 7. 雲端班表卡片:上個月的卡片在 1 號 07:30 後會自動隱藏。再上一個月以前的卡片和 `files/` 檔案,在下次更新時從 `cloud` 與 `files/` 移除。
 8. 遇到沒看過的代號或不確定的規則,先問使用者。例:12 月值班表出現 A/A1、A/A2、A/S,使用者確認都算 A 班。
 
@@ -73,18 +75,18 @@
   - 有範本的:CR teaching、Orientation、大內科晨會(每場內科晨會都要)、教學門診(參加人員只寫名字)、科務會議、Journal reading/M&M/Case conference 與其他 3F 晨會、超長期座談會。
   - 晨會Seminar 不要寫進來,首頁會依會議表自動產生。
 - `vsDuty.echoAM`、`echoPM`、`health`:`{日: 姓名}`。`vsDuty.rounds`:`{日: [{shift, region, doctor, f?}]}`。
-- `consult`(一般病房)、`consultICU`(全 ICU)、`licu`。兩位醫師的格子寫「A/B*」。假日沒排的日子 App 會自動改顯示值班醫師。舊格式月份(內ICU/外ICU 依期間)改用 `icuMed`/`icuSurg` 的 `[{from, to, name}]`,不放 `consultICU`。
+- `consult`(一般病房)、`consultICU`(全 ICU)、`licu`(整月一人是字串;月中換人是 `[{from, to, name}]`,例 1 月)。兩位醫師的格子寫「A/B*」。假日沒排的日子 App 會自動改顯示值班醫師。舊格式月份(內ICU/外ICU 依期間)改用 `icuMed`/`icuSurg` 的 `[{from, to, name}]`,不放 `consultICU`。
 - `oncallB`:`{日: 姓名}`,取 B 班;沒有 B 班的日子取 A 班。值班卡片以每天 07:30 交接。
 - `consultFx`:會診欄日期前有 F 的日子,`{日: [{where: "一般病房" 或 "ICU", vs}]}`。`consultHelper`:p2 備註「普通照會…(F2 某某 協助)」的期間。沒有 F 標記的月份給 `{}` 與 `[]`。
 - `biopsy2`:p2 備註「切片 Renal Biopsy … (二線 某某)」的 `[{from, to, name}]`(months 檔 `BIOPSY2`)。`consultResident`:p2 備註「普通照會:R3 某某 (期間)」的住院醫師(months 檔 `CONSULT_RESIDENT`,沒有就給 `[]`)。`consultResidentOff`:`{日: [{name, type}]}`,gen_month 從 `cover` 的「某某(…)的普會」自動產生,type 是括號內文字(PM/Day/補休…,沒有括號算 Day)。
 - `roundHelper`:p2 備註「復健大樓」。只負責特定日期的人用 `{days: [...]}` 寫在前面,整個月的用 `{from, to}`。查房日期前有 F 的那天由他代查。使用者口頭告知、PDF 還沒改的代查異動寫在 months 檔的 `ROUND_F_FIX`(重跑 gen_month 會套用)。
 - `wardCR`:p2 備註「病房CR/PD/Portable Renal Echo」的人。
-- `cover`:`{日: [{off, by}]}`。休假人員與 COVER 依順序一對一,保留 (Day)、(PM)、(補休)。HD/R3 列的「X→Y」寫成 off「X(…)的洗腎室」或「X(…)的普會」。Procedure 列不用,HD 標記不用管。
+- `cover`:`{日: [{off, by}]}`。休假人員與 COVER 依順序一對一,保留 (Day)、(PM)、(補休)。HD/R3(或 HD/普會)列的「X→Y」寫成 off「X(…)的洗腎室」或「X(…)的普會」;「X→Y / Z」是 Y、Z 各一筆。Procedure 列不用,HD 標記不用管。
 - `directory`:沿用上個月,並與值班表的代號、GSM 核對。許瑞廷的 GSM 在 PDF 上常印成「`0683」,正確是 10683。
 
 ### PDF 解析注意事項
 
-- 文字層通常可以直接用。若抽出來是亂碼(CID 字型,例如 11 月的值班表和查房表),改看頁面圖手動整理,再用「星期要對得上」「每班 4 區剛好各一位」「每天一位值班」交叉檢查。
+- 文字層通常可以直接用。若抽出來是亂碼(CID 字型,例如 11 月和 1 月的值班表、查房表),用 `fix_fonts.py` 依 `font_map.json`(字型 → CID → 字)補回文字;它會印出還沒對照的 CID,看頁面圖認出後加進 `font_map.json`。沒看過的字型才手動整理。最後都要用「星期要對得上」「每班 4 區剛好各一位」「每天一位值班」和頁面圖交叉檢查。
 - 合併儲存格要看框線判斷,`p3_rounds.py` 已處理。
 - 兩格文字黏在一起(例如 12/1 的「多B+C」),`p4_oncall.py` 會用逐字元座標分開。
 

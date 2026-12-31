@@ -7,10 +7,15 @@
 輸出:echoAM、echoPM、health、consult(一般病房)、consultICU(全 ICU)、licu、consultFx、cover
   - 欄位 W1=週一 … W5=週五(健診 W6=週六),會檢查日期星期是否相符
   - 兩位醫師的格子保留「A/B*」;F(總醫師協助)→ consultFx {where: 一般病房|ICU, vs}
+  - LICU 有寫期間(例:李隆志(1/01-1/26),周嘉安(1/27~1/31))→ [{from, to, name}],沒寫期間就是一個名字
   - Cover:休假人員與 COVER 依順序一對一;HD/R3 列「X→Y」→ X 的洗腎室 / X 的普會
+    另一種版型(11 月、1 月):同一格寫「X(補休)→Y」、一行一人,列名是「休假人員→COVER」「HD/普會」,
+    「X→Y / Z」拆成 Y、Z 各一筆
+  - 備註不一定和會診表同一頁,會連下一頁一起找
+值班/查房/Cover 頁抽出來是亂碼時,先跑 fix_fonts.py,再解析修好的 PDF。
 同時印出備註(洗腎室、普通照會、急照會、病房CR、復健大樓),用來手動設定 helpers。
 """
-import sys, re, json, datetime
+import sys, re, json, datetime, calendar
 import pdfplumber
 
 
@@ -59,7 +64,14 @@ def main():
             for row in t[1:]:
                 lab = (row[0] or '').replace('\n', '')
                 if lab.startswith('LICU'):
-                    licu = next((c.strip() for c in row[1:] if c and c.strip()), None); continue
+                    licu = next((c.strip() for c in row[1:] if c and c.strip()), None)
+                    per = re.findall(r'([一-鿿]{2,4})\s*[((]\s*\d{1,2}/(\d{1,2})\s*[-~～]\s*\d{1,2}/(\d{1,2})\s*[))]', licu or '')
+                    if per:
+                        licu = [{'from': int(a), 'to': int(b), 'name': n} for n, a, b in per]
+                        got = sorted(d for e in licu for d in range(e['from'], e['to'] + 1))
+                        if got != list(range(1, calendar.monthrange(Y, M)[1] + 1)):
+                            issues.append(f'LICU 期間沒有剛好涵蓋整個月:{licu}')
+                    continue
                 where = '一般病房' if '一般' in lab else 'ICU'
                 tgt = consult if where == '一般病房' else icu
                 for ci, c in enumerate(row[1:], 1):
@@ -74,8 +86,8 @@ def main():
                     health[d] = n
 
     # 備註:找出洗腎室與普會的住院醫師(HD/R3 列用)
-    text = pdf.pages[tp - 1].extract_text() or ''
-    notes = [l.strip() for l in text.splitlines() if re.search(r'洗腎室|普通照會|急照會|病房\s*CR|復健大樓|Order renew|休假：', l)]
+    text = '\n'.join(p.extract_text() or '' for p in pdf.pages[tp - 1:tp + 1])
+    notes = [l.strip() for l in text.splitlines() if re.search(r'洗腎室|普通照會|急照會|病房\s*CR|復健大樓|切片|Order renew|休假：', l)]
     duty_of = {}
     for l in notes:
         for key, duty in (('洗腎室', '洗腎室'), ('普通照會', '普會')):
@@ -94,11 +106,21 @@ def main():
             for i, d in enumerate(dates):
                 if not d:
                     continue
-                o = [x for x in ((off[i] or '').replace('\n', '').split('、') if off else []) if x]
-                c = [x for x in ((by[i] or '').replace('\n', '').split('、') if by else []) if x]
+                pairs = []
+                if off and '→' in (off[i] or ''):                                # 同一格「X(補休)→Y」,一行一人
+                    for seg in [x.strip() for x in off[i].split('\n') if x.strip()]:
+                        m = re.fullmatch(r'([^→]+)→([^→]+)', seg)
+                        if not m:
+                            issues.append(f'Cover {d}日 看不懂「{seg}」'); continue
+                        pairs.append({'off': m.group(1).strip(), 'by': m.group(2).strip()})
+                    off_i, by_i = '', ''
+                else:
+                    off_i, by_i = (off[i] if off else ''), (by[i] if by else '')
+                o = [x for x in (off_i or '').replace('\n', '').split('、') if x]
+                c = [x for x in (by_i or '').replace('\n', '').split('、') if x]
                 if len(o) != len(c):
                     issues.append(f'Cover {d}日 休假{len(o)}人、COVER{len(c)}人,數量不同:{o} / {c}')
-                pairs = [{'off': a, 'by': b} for a, b in zip(o, c)]
+                pairs += [{'off': a, 'by': b} for a, b in zip(o, c)]
                 for seg in [s for s in ((hd[i] or '').replace('\n', '').split('、') if hd else []) if s]:
                     m = re.fullmatch(r'(.+?)→(.+)', seg)
                     if not m:
@@ -107,7 +129,8 @@ def main():
                     duty = duty_of.get(nm)
                     if not duty:
                         issues.append(f'HD/R3 {d}日 {nm} 不在洗腎室/普通照會備註裡,暫寫「的HD/R3」'); duty = 'HD/R3'
-                    pairs.append({'off': m.group(1) + '的' + duty, 'by': m.group(2)})
+                    for y in [v.strip() for v in m.group(2).split('/') if v.strip()]:
+                        pairs.append({'off': m.group(1).strip() + '的' + duty, 'by': y})
                 if pairs:
                     cover[d] = pairs
 
@@ -118,6 +141,7 @@ def main():
                 dates = [int(re.match(r'\d{1,2}月(\d{1,2})日', c).group(1)) if re.match(r'\d{1,2}月\d{1,2}日', c) else None for c in cells]
                 continue
             lab = cells[0].strip()
+            lab = {'HD/普會': 'HD/R3'}.get(lab, '休假人員' if lab.startswith('休假人員') else lab)
             if lab in ('休假人員', 'COVER', 'HD/R3', 'Procedure'):
                 blk[lab] = r
         flush()

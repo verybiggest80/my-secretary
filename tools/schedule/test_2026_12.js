@@ -119,7 +119,7 @@ const coverMsgs = (w) => [...w.document.querySelectorAll('.cover-msg')].map(txt)
   console.log('    12/8:', zone.slice(0, 260));
   ok(zone.includes('〈A1238〉') && zone.includes('〈A5679〉') && zone.includes('代查'), '12/8 C班 A1238/A5679 與 代查標記');
   const clouds = [...w.document.querySelectorAll('.work-card h2')].map(txt).filter((t) => t.includes('☁️'));
-  ok(clouds[0] === '☁️ 腎臟科班表' && txt(w.document.querySelector('.cloud-open').closest('.work-card')).includes('12月腎臟科6合1班表'), '雲端班表 12月在最前面;' + clouds.join('/'));
+  ok(clouds[0] === '☁️ 腎臟科班表' && txt(w.document.getElementById('root')).includes('12月腎臟科6合1班表'), '雲端班表有 12月卡片;' + clouds.join('/'));
   ok(!txt(w.document.getElementById('root')).includes('11月腎臟科6合1班表'), '12/8 已不顯示 11月卡片');
 
   console.log('\n[雲端班表 單頁浮出]');
